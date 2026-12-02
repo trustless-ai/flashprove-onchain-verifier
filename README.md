@@ -127,6 +127,10 @@ GPU run on: 1× NVIDIA A100-SXM4-80GB, 32 cores · Peak host memory: 11.7 GiB. I
 public values guest from #8, which is where the smaller bundle and the 35.7% lower gas come from
 ([GPU report](docs/end-to-end-gpu-groth16.md)).
 
+> **GPU compute credit**
+>
+> Compute for this work was provided on Deucalion (CNCA/FCCN) under project 2026.00071.INOVIA.VERTICECRIATIVO, awarded by FCT through the BSC AI Factory.
+
 Verified through the [ERC-8274 verifier](contracts/src/zk/FlashProveZKVerifier.sol) on a local Anvil chain; gas is for the complete
 verification transaction. [Proof path and artifacts](docs/flashprove-to-onchain.md).
 
