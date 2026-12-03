@@ -1,19 +1,18 @@
 # End-to-end CPU Groth16 proof and local on-chain verification
 
-**Status: completed.** On 2026-11-26/27, the accepted FlashProve example was proved end to end
-with SP1 6.10.0 and circuit v6.1.0 in **CPU Groth16** mode, and the resulting bundle was verified
-on a local Anvil chain by the official `sp1-contracts` v6.1.0 verifier, `FlashProveZKVerifier`,
-and `ExampleAgentVerifier`. The proof was accepted (`verdict=YES`, `call_status=0`), the valid call
-emitted `valid=true`, and `usedTasks` changed to `true`. Tampered proof, tampered public values and
-a repeated task were all rejected.
+**Status: completed (step9).** On 2026-12-02/03 the accepted FlashProve example was proved end to
+end with SP1 6.10.0 and circuit v6.1.0 in **CPU Groth16** mode. The actual proof source commit was
+**`5d1afd74a6537473b8ee252398cf15be2da7a110`**. The resulting bundle was verified on a local
+Anvil chain by the official `sp1-contracts` v6.1.0 Groth16 verifier, `FlashProveZKVerifier`, and
+`ExampleAgentVerifier`.
 
-This report is a record of that run and a reproduction guide. It does not claim that a rebuild
-always produces the same guest ELF bytes; the approved ELF and its vkey are identified below. All
-on-chain work was local; no testnet or mainnet deployment was made. No proof was re-run while
-writing this report.
+The proof was accepted (`verdict=YES`, `call_status=0`), the valid call emitted `valid=true`, and
+`usedTasks` changed to `true`. Tampered proof bytes, tampered public values, and a repeat of the
+same task were rejected. All chain work was local; no testnet or mainnet deployment was made.
 
-The recorded guest ELF and selected proof artifacts are in the [v1.0.0 release](https://github.com/trustless-ai/flashprove-onchain-verifier/releases/tag/v1.0.0).
-For a short overview, see [FlashProve to on-chain verification](flashprove-to-onchain.md).
+This page is the public report for that run and a source-build reproduction guide. It does not
+claim that a rebuild always produces the same guest ELF bytes. Published release assets predate
+this identity and are not this run's ELF or proof; see §10.
 
 ## 1. Result at a glance
 
@@ -25,44 +24,144 @@ For a short overview, see [FlashProve to on-chain verification](flashprove-to-on
 | Commitment ID | `0x79a5a2bc7a469b40df73dedf40abeb740671e8ae8077738bd3743897aeb22183` |
 | Input digest | `0xe0ea24c85e2fe7e6458b8d574aa429bb0e9e7ce0a25b6efc605e4afbd3294392` |
 | Output hash | `0x0af488bb91e0d3b3b645a7f44f990968e50312a40ff4c88b0d606283e9b4ec43` |
-| `proof.bytes` / public values / bundle | 356 B / 6,711 B / 7,232 B |
-| Proof command window | 2026-11-26T14:33:32Z to 2026-11-27T22:33:53Z |
-| Internal `proof_seconds` | 115,206.248 s (32 h 0 min 6.248 s) |
+| `proof.bin` | 1,822 B |
+| `proof.bytes` / public values / bundle | 356 B / 128 B / 640 B |
+| Proof command window | 2026-12-02T13:09:37Z to 2026-12-03T21:08:29Z |
+| Internal `proof_seconds` | 115,111.714964549 s (31 h 58 min 31.7 s) |
+| Host-exec cycles | 27,031,247,070 (measured by `host-exec`) |
 | Local chain result | valid bundle accepted, `usedTasks=true`; tamper and repeat rejected |
 
-The command window includes about 15 s of setup/startup outside the reported `proof_seconds`; the
-two figures describe different intervals and are not added together.
+The command window includes setup/startup outside the reported `proof_seconds`; the two figures
+describe different intervals and are not added together.
 
 ## 2. Identity: source, ELF, vkey, inputs
 
 ### 2.1 Source
 
-Run the commands from a repository checkout containing this report and its scripts. The recorded
-guest identity is the ELF hash and vkey below.
+The proof ran from source commit **`5d1afd74a6537473b8ee252398cf15be2da7a110`**. The documentation
+change itself is based on a later main commit; that later commit does not change the identity or
+the three target documents.
 
-### 2.2 Approved guest identity
+### 2.2 Guest identity
 
 | Field | Value |
 |---|---|
-| Guest ELF size | **12,242,912 bytes** |
-| Guest ELF SHA-256 | **`f31e45a8e29cb63182045517291262422cf86692f02d1989ab7b04d1b74b860b`** |
-| Program vkey (`bytes32`) | **`0x00077170f863a7960a725e58df8b8f3d111e58468d7d987618983ce1dc1a8f00`** |
+| Guest ELF size | **12,241,992 bytes** |
+| Guest ELF SHA-256 | **`997a0f1090e00dc68cf22d0e908bffeb17c740ef8230255a1de5e9726987cac0`** |
+| Program vkey (`bytes32`) | **`0x00b7a890fd9e87e628a3e61afcf69513c75e084c8b685693477678d7bec59e50`** |
 | SP1 SDK / circuit | 6.10.0 / v6.1.0 |
 | Input digest | `0xe0ea24c85e2fe7e6458b8d574aa429bb0e9e7ce0a25b6efc605e4afbd3294392` |
-| Guest cycles | 27,547,235,173 (measured by `host-exec`) |
+| Guest cycles | 27,031,247,070 (measured by `host-exec`) |
+| Public values | 128 B FPV1 block; verdict `YES`, call status `0` |
 
-The approved ELF is the artifact produced by the isolated Docker guest build described in §2.3.
-The identity that every proof, public value, metadata field and on-chain wrapper in this run uses
-is the triple above: ELF SHA-256, vkey, and input digest.
+The guest commits exactly the 128-byte FPV1 block as its public values. The same 128 bytes are the
+`pv.bin` file and the first 128 bytes of the earlier, larger public-values encoding. The input
+digest and commitment ID are unchanged across the earlier accepted input and this run; the proof
+identity changed because the guest ELF and its vkey changed.
 
-### 2.3 How the approved ELF was obtained
+The accepted proof used an independent frozen step9 configuration (`6c348aea…`) and vkey record
+(`7ab44a04…`). The repository's committed `config/flashprove.json` and `config/vkey.json` are
+**not** this identity and are not rewritten by this record. Reproduction creates a temporary
+config and record as described in §4; it must not overwrite the committed record to make a stale
+ELF appear to match.
 
-The ELF was built with the official SP1 Docker path, not by a host-native build:
+### 2.3 How the ELF was obtained
+
+Run these commands from the repository root and set the build environment before building:
+
+```sh
+export ROOT="$(git rev-parse --show-toplevel)"
+export WORK="${WORK:-$(dirname "$ROOT")/fpov-work}"
+export PATH="$HOME/.cargo/bin:$PATH"
+cargo prove --version
+```
+
+The ELF was built with the SP1 Docker path. The actual guest build used a locally derived build
+image on top of the official image, because the official image alone did not complete the crates
+index fetch in this environment:
+
+- base image: `ghcr.io/succinctlabs/sp1:v6.10.0`, local image ID
+  `sha256:4f8106363528508b8789dba695aa909814fbe2748308e0b5edc65239287b94c0`
+- derived build image: `fpov-sp1:v6.10.0-mirror`, local image ID
+  `sha256:d7d1e7945fed46167a1622bc55fe05cb2db8a64d32bed8ad154ca379d10e2ea1`
+- the derived image changes only cargo fetch settings; the base SP1 toolchain and guest compiler
+  are unchanged
+
+The derived image was built from this Dockerfile:
+
+```dockerfile
+FROM ghcr.io/succinctlabs/sp1:v6.10.0
+COPY config.toml /root/.cargo/config.toml
+ENV CARGO_NET_OFFLINE=true
+```
+
+with this `config.toml` (trusted crates mirror, HTTP/2 multiplexing off, bounded retries):
+
+```toml
+[source.crates-io]
+replace-with = "aliyun-mirror"
+
+[source.aliyun-mirror]
+registry = "sparse+https://mirrors.aliyun.com/crates.io-index/"
+
+[http]
+multiplexing = false
+
+[net]
+retry = 5
+```
+
+Build the derived image and warm the same named cargo volumes that `cargo prove build --docker`
+uses:
+
+```sh
+mkdir -p "$WORK/sp1-mirror"
+cat > "$WORK/sp1-mirror/config.toml" <<'TOML'
+[source.crates-io]
+replace-with = "aliyun-mirror"
+
+[source.aliyun-mirror]
+registry = "sparse+https://mirrors.aliyun.com/crates.io-index/"
+
+[http]
+multiplexing = false
+
+[net]
+retry = 5
+TOML
+cat > "$WORK/sp1-mirror/Dockerfile" <<'DOCKER'
+FROM ghcr.io/succinctlabs/sp1:v6.10.0
+COPY config.toml /root/.cargo/config.toml
+ENV CARGO_NET_OFFLINE=true
+DOCKER
+
+docker pull ghcr.io/succinctlabs/sp1:v6.10.0
+docker build --platform linux/amd64 \
+  -t fpov-sp1:v6.10.0-mirror "$WORK/sp1-mirror"
+
+docker volume create sp1-cargo-registry >/dev/null
+docker volume create sp1-cargo-git >/dev/null
+docker run --rm --platform linux/amd64 --entrypoint "" \
+  -v "$ROOT:/root/program" \
+  -v sp1-cargo-registry:/root/.cargo/registry \
+  -v sp1-cargo-git:/root/.cargo/git \
+  -w /root/program/zkvm-prover \
+  -e RUSTUP_TOOLCHAIN=succinct \
+  -e CARGO_NET_OFFLINE=false \
+  fpov-sp1:v6.10.0-mirror cargo fetch --locked
+```
+
+That fetch warms the named volumes used by the Docker build. If the warm-up fails, the cache is
+not known-complete; do not claim the offline build will reproduce `997a0f10…`. The exact cache
+contents of the evidence machine are not reconstructible from this repository, so the offline
+step is documented as a build aid, not a determinism guarantee.
+
+The exact build command was:
 
 ```sh
 (
 cd "$ROOT/zkvm-prover"
-cargo prove build --docker --locked \
+SP1_DOCKER_IMAGE=fpov-sp1:v6.10.0-mirror cargo prove build --docker --locked \
   --workspace-directory "$ROOT" \
   -p guest --binaries guest \
   --rustflags="-Cllvm-args=-inline-threshold=1000"
@@ -70,111 +169,67 @@ cargo prove build --docker --locked \
 cd "$ROOT"
 ```
 
-Observed build environment for the approved artifact:
+Observed build environment:
 
 | Item | Value |
 |---|---|
-| Image | `ghcr.io/succinctlabs/sp1:v6.10.0` |
-| OCI index digest | `sha256:9363a70004271de441e863612c7aefbbc5c36f371f111cd8abb1672fa5ea99f1` |
-| linux/amd64 manifest | `sha256:d731d3c40e4e74f606b5203d2d54fca4ee398b00a023d23cc6a6506709af4905` |
+| Base image | `ghcr.io/succinctlabs/sp1:v6.10.0` (`sha256:4f810636…` local ID) |
+| Derived build image | `fpov-sp1:v6.10.0-mirror` (`sha256:d7d1e794…` local ID) |
 | Guest rustc | 1.96.0-dev (SP1 toolchain inside the Docker image) |
-| Guest cargo | stable fallback 1.99.1 |
 | Host rustc / cargo | 1.100.0 (`0ef1bc386` / `3acc79c0c`) |
 | `sp1-cli` | 6.10.0 |
-| Build result | ELF 12,242,912 B, SHA-256 `f31e45a8…b860b` |
+| Build result | ELF 12,241,992 B, SHA-256 `997a0f10…cac0` |
 
-The two lock files were unchanged across the build:
+The base image alone was not the successful build environment. The derived image is not published;
+the official image plus an equivalent trusted mirror/offline cache is the documented provenance.
+The two lock files were unchanged:
 
 - `zkvm-prover/Cargo.lock`: `651fbc8e7a42283da434d34f4b89c5ad3a854058e762f27b366e6f97e42d62eb`
 - `rust-verifier/Cargo.lock`: `67614726c1c1efbf59b7bba3b5855e1f115044a01c575d95410f684cde237252`
 
-**Reproducibility boundary.** The command and image above are the provenance of the approved
-artifact. This report does **not** claim that rebuilding the same source always yields the same
-ELF bytes. Compiler/toolchain versions, build paths, link order and other environment details can
-change the bytes. Use the recorded ELF when reproducing this exact proof. If a rebuild produces a
-different hash, treat it as a new program identity: run `gen-vkey --update`, redeploy or
-reconfigure the wrapper with the new vkey, and produce a new proof.
+**Reproducibility boundary.** The image, mirror settings, command and locks above are the
+provenance of this artifact. This report does not claim that the default official image, or a
+rebuild with different fetch settings, produces the same ELF bytes. Use the recorded ELF when
+reproducing this exact proof. If a rebuild produces a different hash, treat it as a new program
+identity: generate a new vkey and bind a new deployment; do not reuse this proof.
 
 ## 3. Requirements
 
-The recorded run used a Linux x86-64 machine with 64 vCPUs, a nominal **512 GiB** of RAM
-(the OS reports **495 GiB usable**: `MemTotal=519,390,536 KiB`), a 2 TiB disk, and no GPU; CPU
-Groth16 does not use CUDA. A host with less memory or disk can run the small-input stages but may
-not fit the accepted proof's shard workers. The following tools must be available:
+The recorded run used a Linux x86-64 machine with 64 vCPUs, 495 GiB usable RAM
+(`MemTotal=519,390,536 KiB`), a 2 TiB disk, and no GPU. CPU Groth16 does not use CUDA. Required
+tools:
 
 - Rust host toolchain 1.100.0 and Cargo;
 - `sp1-cli` 6.10.0 (`cargo install sp1-cli --version 6.10.0 --locked`);
 - the SP1 `succinct` toolchain used by the guest build (the Docker image supplies the guest rustc);
 - Docker, for the SP1 guest build and the gnark Groth16 wrap step;
-- SP1 circuit artifacts for v6.1.0 (the Groth16 circuit archive; the run used a pre-installed
-  `SP1_GROTH16_CIRCUIT_PATH`);
+- SP1 Groth16 circuit artifacts for v6.1.0 (`SP1_GROTH16_CIRCUIT_PATH`);
 - Foundry 1.10.0 (`forge`, `cast`, `anvil`);
-- `solc` 0.8.20 for the official `sp1-contracts` v6.1.0 verifier artifact (the wrapper contracts
-  use the repository's `foundry.toml`, which pins solc 0.8.24).
+- `solc` 0.8.20 for the official `sp1-contracts` v6.1.0 verifier and `solc` 0.8.24 for
+  the repository wrapper contracts (as pinned in `contracts/foundry.toml`).
 
-### 3.1 System packages, toolchain and circuit artifacts
+The official Groth16 circuit archive is a third-party download. Its expected size is
+6,211,807,514 B and its SHA-256 is
+`18beebb6cd0cc9b4d4a240ee4f49511da6c2a7e51724bad4232de538a9147810`. Extract it into a staging
+directory, verify the seven formal members and sizes, add `.complete`, and only then use it. Do not
+install from unverified mirrors.
 
-The recorded host was Alibaba Cloud Linux 4. The package set installed for the run included
-`clang`, `clang-devel`, `cmake`, `gcc-c++`, `git`, `jq`, `openssl-devel`, `protobuf-compiler`,
-`protobuf-devel`, `unzip`, `docker`, `docker-client`, `containerd`, `htop`, `lsof`, `bzip2`.
-The exact package versions are in the private evidence archive; an equivalent Linux x86-64
-package set is acceptable if the commands below pass. Do not install from unverified mirrors.
+### 3.1 Groth16 circuit artifact
 
-```sh
-# example package installation on the recorded distribution
-sudo dnf install -y clang clang-devel cmake gcc-c++ git jq openssl-devel   protobuf-compiler protobuf-devel unzip docker docker-client containerd htop lsof bzip2
-sudo systemctl enable --now docker
-
-# Rust host toolchain (the run used 1.100.0; 1.97.1 was installed as a parity reference)
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-. "$HOME/.cargo/env"
-rustup toolchain install 1.100.0 --profile minimal
-rustup default 1.100.0
-rustup toolchain install 1.97.1 --profile minimal
-
-# SP1 CLI and guest toolchain
-cargo install sp1-cli --version 6.10.0 --locked
-cargo prove --version
-# The Docker guest build supplies its own rustc 1.96.0-dev. The host `succinct` toolchain was
-# also present; verify it if you use a host build path.
-rustup toolchain list
-```
-
-The guest build and Groth16 wrap use these two images:
+The Groth16 circuit is a third-party download, not part of this repository. Install it from the
+official Succinct URL, verify the archive and every member, add `.complete`, and only then use it:
 
 ```sh
-docker pull ghcr.io/succinctlabs/sp1:v6.10.0
-docker pull ghcr.io/succinctlabs/sp1-gnark:v6.1.0
-docker image inspect ghcr.io/succinctlabs/sp1:v6.10.0 --format '{{.Id}}'
-docker image inspect ghcr.io/succinctlabs/sp1-gnark:v6.1.0 --format '{{json .RepoDigests}}'
-```
-
-The recorded image IDs/digests are in §2.3 and §7; an image with a different digest is a different
-build environment and must be recorded as such.
-
-The Groth16 circuit archive is a third-party download, not part of this repository:
-
-```sh
+set -euo pipefail
 export WORK="${WORK:-$PWD/fpov-work}"
 export SP1_GROTH16_CIRCUIT_PATH="$WORK/.sp1/circuits/groth16"
 export SP1_CIRCUIT_MODE=release
-(
-set -euo pipefail
-mkdir -p "$WORK" "$SP1_GROTH16_CIRCUIT_PATH"
-CIRCUIT_DIR="$SP1_GROTH16_CIRCUIT_PATH/v6.1.0"
+mkdir -p "$SP1_GROTH16_CIRCUIT_PATH"
 ARCHIVE="$WORK/v6.1.0-groth16.tar.gz"
+CIRCUIT_DIR="$SP1_GROTH16_CIRCUIT_PATH/v6.1.0"
 STAGE="$SP1_GROTH16_CIRCUIT_PATH/.v6.1.0.incomplete.$$"
-OLD="$CIRCUIT_DIR.old.$$"
-cleanup() {
-  rm -rf "$STAGE"
-  # If the old valid directory was moved aside but the new directory never appeared,
-  # restore it even when the shell exits on an interrupt.
-  if [ ! -e "$CIRCUIT_DIR" ] && [ -e "$OLD" ]; then mv "$OLD" "$CIRCUIT_DIR"; fi
-}
-trap cleanup EXIT
-trap 'exit 143' TERM
-trap 'exit 130' INT
-[ ! -e "$OLD" ] || { echo "refusing: backup already exists: $OLD"; exit 1; }
+trap 'rm -rf "$STAGE"' EXIT
+
 curl -L --retry 5 --retry-delay 5 \
   https://sp1-circuits.s3-us-east-2.amazonaws.com/v6.1.0-groth16.tar.gz \
   -o "$ARCHIVE"
@@ -183,13 +238,11 @@ test "$(sha256sum "$ARCHIVE" | awk '{print $1}')" = \
   "18beebb6cd0cc9b4d4a240ee4f49511da6c2a7e51724bad4232de538a9147810"
 tar -tzf "$ARCHIVE" >/dev/null
 gzip -t "$ARCHIVE"
-# The archive's top level is `./`; SP1's build.rs reads base.join("v6.1.0").
-# Extract into a staging directory; never delete a valid cache before the new one passes checks.
+
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 tar -xzf "$ARCHIVE" -C "$STAGE"
 check() { test "$(stat -c%s "$STAGE/$1")" = "$2"; }
-# The seven formal files in the archive (Apple `._` resource forks are ignored).
 check groth16_vk.bin 492
 check groth16_pk.bin 5862173061
 check groth16_circuit.bin 2437991441
@@ -198,73 +251,18 @@ check constraints.json 111997113
 check Groth16Verifier.sol 26770
 check SP1VerifierGroth16.sol 3236
 touch "$STAGE/.complete"
-if [ -e "$CIRCUIT_DIR" ]; then mv "$CIRCUIT_DIR" "$OLD"; fi
-if mv "$STAGE" "$CIRCUIT_DIR"; then
-  rm -rf "$OLD"
-else
-  [ -e "$OLD" ] && mv "$OLD" "$CIRCUIT_DIR"
-  exit 1
-fi
-trap - EXIT
-)
+
+[ ! -e "$CIRCUIT_DIR" ] || { echo "refusing to replace existing circuit: $CIRCUIT_DIR"; exit 1; }
+mv "$STAGE" "$CIRCUIT_DIR"
+test -f "$CIRCUIT_DIR/.complete"
 ```
 
-The recorded run used a pinned prebuilt Foundry 1.10.0. Install that exact official release and
-load it into the current shell:
-
-```sh
-export FOUNDRY_VERSION=1.10.0
-export FOUNDRY_DIR="${FOUNDRY_DIR:-$HOME/.foundry}"
-FOUNDRY_TARBALL="$PWD/foundry_v${FOUNDRY_VERSION}_linux_amd64.tar.gz"
-(
-set -euo pipefail
-curl -fL --retry 5 \
-  "https://github.com/foundry-rs/foundry/releases/download/v${FOUNDRY_VERSION}/foundry_v${FOUNDRY_VERSION}_linux_amd64.tar.gz" \
-  -o "$FOUNDRY_TARBALL"
-echo "90729233bd9a683b872783ae2e3217fb56876fa2a3c37185f13e39dca8525041  $FOUNDRY_TARBALL" | sha256sum -c -
-mkdir -p "$FOUNDRY_DIR/bin"
-tar -xzf "$FOUNDRY_TARBALL" -C "$FOUNDRY_DIR/bin"
-)
-export PATH="$FOUNDRY_DIR/bin:$PATH"
-forge --version | head -1     # must show Version: 1.10.0
-cast --version | head -1
-anvil --version | head -1
-```
-
-The archive SHA-256 above is the official 1.10.0 Linux amd64 asset. Do not let a generic
-`foundryup` silently replace this with a newer version; if you install another version, record it
-and treat it as a different toolchain. The recorded environment used 1.10.0 for the official
-verifier build and Anvil calls.
-
-The official verifier's `foundry.toml` pins solc 0.8.20; the repository wrapper config pins
-0.8.24. Install/select the compiler used by the relevant build rather than reusing an artifact
-from a different compiler.
-
-Preflight checks before building:
-
-```sh
-docker info >/dev/null
-docker run --rm ghcr.io/succinctlabs/sp1:v6.10.0 rustc +succinct --version
-df -h /                      # observed free space was ~1.8 TiB during the run; this is NOT a minimum requirement
-free -g                      # the accepted proof peak was ~227 GiB whole-machine use
-cargo prove --version
-forge --version
-anvil --version
-test -n "$SP1_GROTH16_CIRCUIT_PATH"
-test -f "$SP1_GROTH16_CIRCUIT_PATH/v6.1.0/groth16_vk.bin"   # archive layout check
-```
-The recorded run used **both** explicit flags:
-
-```sh
---mode cpu --proof-mode groth16
-```
-
-Omitting `--mode cpu` on a CUDA-default configuration selects the CUDA path; omitting
-`--proof-mode groth16` can select an off-chain proof type. Neither is what produced this record.
+The archive top level is `./`; SP1 reads `$SP1_GROTH16_CIRCUIT_PATH/v6.1.0`, so the files must land
+in that directory. The seven formal members and their exact sizes are the checks above.
 
 ## 4. Build and configure
 
-From the repository root, set the workspace variables; every later command uses these names:
+From the repository root:
 
 ```sh
 export ROOT="$PWD"
@@ -277,253 +275,79 @@ export SP1_CIRCUIT_MODE=release
 export FOUNDRY_DIR="${FOUNDRY_DIR:-$HOME/.foundry}"
 export PATH="$FOUNDRY_DIR/bin:$PATH"
 export RPC="http://127.0.0.1:8545"
-: "${DEPLOYER_PRIVATE_KEY:?set a disposable local key in your shell; never commit it}"
 mkdir -p "$WORK" "$OUT"
-# WARNING: the verifier scripts write $OUT/onchain. Use a fresh dedicated OUT,
-# or deliberately accept that a later stage overwrites the earlier stack/summary.
-# There is no automatic protection against overwriting existing evidence.
 
 git clone https://github.com/succinctlabs/sp1-contracts.git "$SP1_CONTRACTS"
 git -C "$SP1_CONTRACTS" checkout 2ac5ecbbe473421a963d67e55f182e9a36576f7c
 
-cargo build --release -p fp-hostlib --bins --manifest-path zkvm-prover/Cargo.toml
-cargo build --release -p host-exec --manifest-path zkvm-prover/Cargo.toml
-cargo build -p fp-host --manifest-path rust-verifier/Cargo.toml
+cargo build --release --locked -p fp-hostlib --bins --manifest-path zkvm-prover/Cargo.toml
+cargo build --release --locked -p host-exec --manifest-path zkvm-prover/Cargo.toml
+cargo build --locked -p fp-host --manifest-path rust-verifier/Cargo.toml
 ```
 
-**Environment isolation.** Use a fresh shell and dedicated `CARGO_HOME`, `RUSTUP_HOME` and
-`TMPDIR`; do not inherit `RUSTFLAGS`, `RUSTC_BOOTSTRAP`, `CARGO_TARGET_DIR`, `RUSTUP_TOOLCHAIN`,
-`SP1_DOCKER_IMAGE` or another project's `.cargo/config.toml`. The recorded Docker build explicitly
-had `SP1_DOCKER_IMAGE` unset. If a cargo mirror config is required, record its bytes/hash; do not
-let a stale global config silently change the dependency source.
+Use a fresh shell and dedicated `CARGO_HOME`, `RUSTUP_HOME` and `TMPDIR`; do not inherit
+`RUSTFLAGS`, `RUSTC_BOOTSTRAP`, `CARGO_TARGET_DIR`, `RUSTUP_TOOLCHAIN`, `SP1_DOCKER_IMAGE` or
+another project's `.cargo/config.toml`. The only exception is the explicit derived image named in
+§2.3; do not inherit a stale `SP1_DOCKER_IMAGE` value. If a cargo mirror is required, record its
+bytes/hash; do not let a stale global config silently change the dependency source.
 
-Download the [recorded guest ELF](https://github.com/trustless-ai/flashprove-onchain-verifier/releases/download/v1.0.0/flashprove-guest-f31e45a8.elf) to `$ELF`, or build the guest as described in §2.3. Set the
-`program.elf` line in **both** configuration files to that path, then regenerate the vkey record:
-
-```text
-"elf": "zkvm-prover/target/elf-compilation/docker/riscv64im-succinct-zkvm-elf/release/guest"
-```
-
-The main configuration keeps `prover.mode = "cuda"`; the smoke configuration keeps
-`prover.mode = "cpu"`; both keep `proof_mode = "groth16"`. No other configuration edit was made.
-The recorded final hashes were: `config/flashprove.json` `33a5b474…379a`,
-`config/flashprove.smoke.json` `54a17bf8…7ee4`, `config/vkey.json` `3feb406e…b080`.
-A user who edits formatting may get different file hashes; the identity fields are what matter.
-
-**Check the ELF before `gen-vkey`.** Download the recorded artifact and verify its identity;
-if you rebuild, it is a new artifact unless its bytes match:
+Build the guest with §2.3 and verify it **before** creating a vkey record:
 
 ```sh
-mkdir -p "$(dirname "$ELF")"
-test -f "$ELF" || curl -fL "https://github.com/trustless-ai/flashprove-onchain-verifier/releases/download/v1.0.0/flashprove-guest-f31e45a8.elf" -o "$ELF"
-test -f "$ELF" || { echo "approved ELF not available; stop"; exit 1; }
-test "$(stat -c%s "$ELF")" = "12242912" || { echo "ELF size differs"; exit 1; }
-test "$(sha256sum "$ELF" | awk '{print $1}')" = "f31e45a8e29cb63182045517291262422cf86692f02d1989ab7b04d1b74b860b" \
-  || { echo "ELF SHA differs; this is a new identity, not the recorded proof"; exit 1; }
+test "$(stat -c%s "$ELF")" = "12241992" || { echo "ELF size differs"; exit 1; }
+test "$(sha256sum "$ELF" | awk '{print $1}')" = "997a0f1090e00dc68cf22d0e908bffeb17c740ef8230255a1de5e9726987cac0" \
+  || { echo "ELF SHA differs; this is a new identity, not this proof"; exit 1; }
 ```
 
-If that check fails, do **not** run `gen-vkey --update` and accept whatever vkey appears: that
-would silently change the program identity. Stop and obtain the approved artifact, or regenerate
-the vkey and treat the run as a new program/identity with a new deployment. Without the approved
-ELF, exact reproduction of this proof is blocked.
-
-After the check, point the record at the ELF and regenerate it:
+Create a temporary config and record without changing the committed record:
 
 ```sh
-zkvm-prover/target/release/gen-vkey --root "$ROOT" --config config/flashprove.json --update
-zkvm-prover/target/release/gen-vkey --root "$ROOT" --config config/flashprove.json --check-elf
-zkvm-prover/target/release/gen-vkey --root "$ROOT" --config config/flashprove.json --check
+CFG="$WORK/flashprove.step9.json"
+VK="$WORK/vkey.step9.json"
+jq --arg elf "$ELF" --arg vk "$VK" \
+  '.program.elf = $elf | .program.vkey_record = $vk | .prover.mode = "cpu"' \
+  config/flashprove.json > "$CFG"
+
+zkvm-prover/target/release/gen-vkey --root "$ROOT" --config "$CFG" --update
+zkvm-prover/target/release/gen-vkey --root "$ROOT" --config "$CFG" --check-elf
+zkvm-prover/target/release/gen-vkey --root "$ROOT" --config "$CFG" --check
 ```
 
-The `--update` command performs the ELF-to-vkey setup; the recorded run took about 12.7 s for that
-setup on the host. `--check-elf` is the fast hash-only check and must print `MATCH`; `--check`
-re-derives the vkey and must also print `MATCH`.
+`--check-elf` and `--check` must print `MATCH`; the record must show vkey
+`0x00b7a890fd9e87e628a3e61afcf69513c75e084c8b685693477678d7bec59e50`. Do not point this run at
+the committed `config/vkey.json` or run `--update` on it; that record is not this identity.
 
-Before proving, check the accepted input manifest and validate the plan:
+Check the input manifest and plan:
 
 ```sh
 zkvm-prover/target/release/fp-pv manifest --root "$ROOT" \
-  --config config/flashprove.json --check config/input-manifest.json
+  --config "$CFG" --check config/input-manifest.json
 
 zkvm-prover/target/release/fp-prover prove --root "$ROOT" \
-  --config config/flashprove.json --plan --mode cpu --proof-mode groth16
+  --config "$CFG" --plan --mode cpu --proof-mode groth16
 ```
 
-The manifest check must print `MATCH (9 files, leaf 0, input digest 0xe0ea24c8…3294392)`; the plan
-must print the approved ELF/vkey and `PLAN ONLY`, and must not create an output directory.
+The manifest must print `MATCH (9 files, leaf 0, input digest 0xe0ea24c8…3294392)`. The plan must
+print `PLAN ONLY`, the new ELF/vkey, `on_chain=true`, and must not create an output directory.
 
-## 5. The six stages
+## 5. The accepted proof
 
-Run every stage with the current directory set to `$ROOT`; the commands below use repository-
-relative paths (`config/...`, `rust-verifier/...`, `docs/scripts/...`). The Stage 4 subshell
-changes only its PORT/RPC/STACK_ONLY environment, not the cwd. The run proceeded in gates; each
-gate kept its own output, and a failed earlier gate was not used as evidence for a later one.
-
-### Stage 1 — environment and frozen identity
-
-The machine was inventoried (OS, CPU, memory, disk, no NVIDIA device), the toolchain and Docker
-paths were installed. The accepted manifest and the
-production plan were checked as in §4. This stage establishes the identity, not a proof.
-
-Recorded results: manifest `rc=0`, plan `rc=0`, ELF `f31e45a8…`, vkey `0x00077170…`, SDK 6.10.0,
-circuit v6.1.0, mode `cpu`, proof mode `groth16`, `PLAN ONLY`.
-
-### Stage 2 — small-input mock and `fp-pv` comparison
-
-The smoke configuration uses synthetic zero inputs and, in the recorded run, its `program.elf`
-line was also changed to the Docker output (see §4); it still uses `prover.mode=cpu` and
-`proof_mode=groth16`. It exercises configuration loading, vkey check, stdin packing, setup, guest
-execution, mock proof, local verification, `pv.bin` and bundle writing, but it is **not a proof**:
+One run, no retry and no mock:
 
 ```sh
 zkvm-prover/target/release/fp-prover prove --root "$ROOT" \
-  --config config/flashprove.smoke.json --mock --mode cpu \
-  --out "$OUT/smoke-mock"
-
-rust-verifier/target/debug/fp-host \
-  zkvm-prover/fixtures/smoke/config zkvm-prover/fixtures/smoke/ivk \
-  zkvm-prover/fixtures/smoke/example.req zkvm-prover/fixtures/smoke/example.y \
-  zkvm-prover/fixtures/smoke/example.proof \
-  -id 0000000000000000000000000000000000000000000000000000000000000000 -q \
-  > "$OUT/fp-host-smoke.out"
-
-zkvm-prover/target/release/fp-pv expected --root "$ROOT" \
-  --config config/flashprove.smoke.json --fp-host-output "$OUT/fp-host-smoke.out" --json
-zkvm-prover/target/release/fp-pv decode --file "$OUT/smoke-mock/pv.bin" --json
-zkvm-prover/target/release/fp-pv check --root "$ROOT" \
-  --config config/flashprove.smoke.json --fp-host-output "$OUT/fp-host-smoke.out" \
-  --pv-file "$OUT/smoke-mock/pv.bin"
-```
-
-Recorded result: `rc=0`, wall 3.6 s (setup 2.3 s, mock proof 0.8 s), proof bytes 0. The
-smoke public values are intentionally not an acceptance: `verdict=NO`, `call_status=1`,
-`result_v1_status=0`, commitment `0x0`, output hash `0x0`. `fp-host` prints `NO: KL-length` and
-exits 1; that is the expected negative/zero-input semantics, not a pipeline failure. The smoke
-input digest `0xab853a00…` was identical in the mock output, `fp-pv expected`, `pv.bin` and `check`.
-
-### Stage 3 — placeholder Anvil path
-
-This stage verifies the ERC-8274 call path with a **placeholder proof** and
-`MockSP1Verifier`. It is not a real proof and not a real SP1 verifier:
-It must not be cited as cryptographic evidence.
-
-```sh
-ANVIL_PORT=8548 contracts/scripts/anvil-smoke.sh
-```
-
-The script reads the vkey, commitment ID, accepted-verdict mask (`6`), status rule and agent from
-the configuration, computes the real `FPV1` block, and walks the wrapper path with a placeholder
-string. Recorded result: five local transactions status `0x1`; the event has `valid=true`; the
-script exits 0. The contract addresses and receipt are local-run artifacts; they do not carry over
-to another chain. The placeholder is accepted only by the mock verifier.
-
-### Stage 4 — small-input real CPU Groth16 plus the real verifier
-
-This stage uses the real SP1 verifier with a real Groth16 proof over synthetic smoke inputs. It
-demonstrates that the proof format, the verifier and the wrapper stack work, while correctly
-rejecting the smoke call at the business layer because the smoke public values are not the
-accepted call.
-
-Proof:
-
-```sh
-zkvm-prover/target/release/fp-prover prove --root "$ROOT" \
-  --config config/flashprove.smoke.json \
-  --mode cpu --proof-mode groth16 \
-  --out "$OUT/small-groth16"
-```
-
-Recorded result: `rc=0`; setup 2.3 s; proving 150.9 s; `proof.bytes` 356 B; SDK local
-verification passed; `verdict=NO`, `call_status=1`, input hash `0xab853a00…`. The proof is real,
-but the call is a smoke call; it is not an acceptance.
-
-The official `sp1-contracts` v6.1.0 `SP1Verifier` (Groth16; solc 0.8.20) was deployed locally and
-called directly. Deploy the same stack used by Stage 6, but stop after deployment and keep Anvil
-alive for these calls:
-
-```sh
-(
-export PORT=8549 RPC=http://127.0.0.1:8549 KEEP_ANVIL=1 STACK_ONLY=1
-export BUNDLE="$OUT/small-groth16/bundle.bin"
-export SUMMARY="$OUT/small-groth16/summary.json"
-docs/scripts/verify-onchain-local.sh
-
-SP1_VERIFIER=$(jq -r '.official' "$OUT/onchain/stack.json")
-ZK_VERIFIER=$(jq -r '.zk' "$OUT/onchain/stack.json")
-AGENT_VERIFIER=$(jq -r '.agent' "$OUT/onchain/stack.json")
-VKEY=$(jq -r '.vkey' "$OUT/onchain/stack.json")
-AGENT_ID=$(jq -r '.chain.authorized_agents[0]' "$ROOT/config/flashprove.json")
-INPUT_HASH=$(jq -r '.input_digest' "$OUT/small-groth16/summary.json")
-OUTPUT_HASH=$(jq -r '.output_hash' "$OUT/small-groth16/summary.json")
-PV_HEX="0x$(xxd -p -c 999999 "$OUT/small-groth16/public_values.bin")"
-PROOF_HEX="0x$(xxd -p -c 999999 "$OUT/small-groth16/proof.bytes")"
-BUNDLE_HEX="0x$(xxd -p -c 999999 "$OUT/small-groth16/bundle.bin")"
-
-cast call "$SP1_VERIFIER" "verifyProof(bytes32,bytes,bytes)" "$VKEY" "$PV_HEX" "$PROOF_HEX" --rpc-url "$RPC"
-INNER=$(cast call "$ZK_VERIFIER" "verify(bytes32,bytes32,bytes,bytes)(bool)" \
-  "$INPUT_HASH" "$OUTPUT_HASH" "$(cast abi-encode 'f(bytes32)' "$VKEY")" "$BUNDLE_HEX" --rpc-url "$RPC")
-test "$INNER" = "true" || { echo "inner verifier did not accept the real small proof"; exit 1; }
-cast send "$AGENT_VERIFIER" "verify(bytes32,bytes32,bytes32,bytes32,bytes)" \
-  "$(cast keccak 'stage4-small-input')" "$AGENT_ID" "$INPUT_HASH" "$OUTPUT_HASH" "$BUNDLE_HEX" \
-  --rpc-url "$RPC" --private-key "$DEPLOYER_PRIVATE_KEY" --json > "$OUT/small-groth16/agent-call.json"
-test "$(cast call "$AGENT_VERIFIER" 'usedTasks(bytes32)(bool)' \
-  "$(cast keccak 'stage4-small-input')" --rpc-url "$RPC")" = "false" \
-  || { echo "business layer consumed the smoke task unexpectedly"; exit 1; }
-
-# real verifier negatives: tamper the public values, and use the incorrect vkey
-cp "$OUT/small-groth16/public_values.bin" "$OUT/small-groth16/pv-tamper.bin"
-python3 - "$OUT/small-groth16/pv-tamper.bin" <<'PY'
-import sys
-p = sys.argv[1]
-b = bytearray(open(p, 'rb').read())
-b[-1] ^= 1
-open(p, 'wb').write(b)
-PY
-PV_TAMPER_HEX="0x$(xxd -p -c 999999 "$OUT/small-groth16/pv-tamper.bin")"
-if cast call "$SP1_VERIFIER" "verifyProof(bytes32,bytes,bytes)" "$VKEY" "$PV_TAMPER_HEX" "$PROOF_HEX" --rpc-url "$RPC" >/dev/null 2>&1; then
-  echo "tampered public values unexpectedly verified"; exit 1
-fi
-WRONG_VKEY=0x00200f72646a715059f034051e4624c3f6940a6d2c2c4dca8aa3575c45f29464
-if cast call "$SP1_VERIFIER" "verifyProof(bytes32,bytes,bytes)" "$WRONG_VKEY" "$PV_HEX" "$PROOF_HEX" --rpc-url "$RPC" >/dev/null 2>&1; then
-  echo "incorrect vkey unexpectedly verified"; exit 1
-fi
-
-kill "$(jq -r '.anvil_pid' "$OUT/onchain/stack.json")" 2>/dev/null || true
-)
-```
-
-Recorded direct-call result: no revert; the sent transaction had status 1. Tampering the public
-values and using an incorrect vkey both reverted with `ProofInvalid`. The inner
-`FlashProveZKVerifier` returned `true` for the real proof; the outer `ExampleAgentVerifier`
-returned `false` and left `usedTasks=false` because the smoke block's commitment/verdict does not
-match the configured accepted call. That is the designed business-layer result, not a verifier
-failure.
-
-A fresh replay of this Stage 4 sequence on 2026-11-28 used the **existing** small proof (no proof
-regeneration) and saved the independent outputs: direct call rc=0, inner call `true`, business
-receipt status `0x1` with event `valid=false`, `usedTasks=false`, and both PV-tamper and old-vkey
-calls reverting `ProofInvalid`. This is a verifier replay, not a new proof and not a full
-clean-machine execution of every stage.
-
-### Stage 5 — accepted formal proof
-
-The production configuration was used with the approved ELF/vkey and explicit CPU Groth16 flags:
-
-```sh
-zkvm-prover/target/release/fp-prover prove --root "$ROOT" \
-  --config config/flashprove.json \
+  --config "$CFG" \
   --mode cpu --proof-mode groth16 \
   --out "$OUT/accepted"
 ```
 
-Recorded result: one run, `rc=0`; `verdict=YES`, `call_status=0`; commitment
-`0x79a5a2bc…b22183`; input digest `0xe0ea24c8…3294392`; output hash `0x0af488bb…b4ec43`;
-SDK local verification passed. The eight output files are listed in §6. The production
-configuration still has `prover.mode = "cuda"`; the CPU flags above override it for this run and
-were not written back into the configuration.
+Recorded result: `rc=0`; setup 2.3 s; internal `proof_seconds=115111.714964549`; stdout contains
+`fp-prover: verified locally`; verdict `YES`, call status `0`. The output directory contains the
+eight files listed in §8. `proof.bin` is the bincode-serialized `SP1ProofWithPublicValues`
+(1,822 B); `proof.bytes` is the on-chain Groth16 proof (356 B); the public values are exactly
+128 B; the ABI bundle is 640 B.
 
-Create the accepted `fp-host` output that the comparison consumes (run this from `$ROOT`; the
-accepted ID is the 64-hex value in `rust-verifier/fixtures/ID.txt`):
+## 6. Local checks
 
 ```sh
 FP_HOST=rust-verifier/target/debug/fp-host
@@ -533,235 +357,241 @@ ACCEPTED_ID=$(tr -d '\n' < rust-verifier/fixtures/ID.txt)
   rust-verifier/fixtures/example.req rust-verifier/fixtures/example.y \
   rust-verifier/fixtures/example.proof -id "$ACCEPTED_ID" -q \
   > "$OUT/accepted-fp-host.out"
-```
 
-The command must exit 0 and the file must end with `YES`; `accepted-fp-host.out` is the input to
-`fp-pv expected`/`check` below.
-
-Independent `fp-pv` comparison on the same inputs and proof:
-
-```sh
 zkvm-prover/target/release/fp-pv manifest --root "$ROOT" \
-  --config config/flashprove.json --check config/input-manifest.json
+  --config "$CFG" --check config/input-manifest.json
 zkvm-prover/target/release/fp-pv expected --root "$ROOT" \
-  --config config/flashprove.json --fp-host-output "$OUT/accepted-fp-host.out"
+  --config "$CFG" --fp-host-output "$OUT/accepted-fp-host.out"
 zkvm-prover/target/release/fp-pv decode --file "$OUT/accepted/pv.bin"
 zkvm-prover/target/release/fp-pv check --root "$ROOT" \
-  --config config/flashprove.json --fp-host-output "$OUT/accepted-fp-host.out" \
+  --config "$CFG" --fp-host-output "$OUT/accepted-fp-host.out" \
   --pv-file "$OUT/accepted/pv.bin"
 ```
 
-Recorded: manifest `MATCH`; `fp-host` prints `YES` with exit 0; `expected` and `decode` are
-byte-identical; `check` prints `MATCH (verdict YES, id 0x79a5…b22183)`. The accepted input digest
-was also recomputed independently from the nine manifest files and matched the public value.
+Recorded: manifest `MATCH`; `fp-host` exits 0 and ends with `YES`; `expected` and `decode` agree;
+`check` prints `MATCH (verdict YES, id 0x79a5…22183)`.
 
-### Stage 6 — local on-chain closure
-
-The accepted bundle was sent to a disposable local Anvil chain with the official `sp1-contracts`
-v6.1.0 verifier, not the mock. The executable, reviewable steps are in
-`docs/scripts/verify-onchain-local.sh`; it was tested with the recorded accepted bundle after this
-report draft and does not create a proof.
-
-The script performs the following, in order:
-
-1. builds `$SP1_CONTRACTS/contracts/src/v6.1.0/SP1VerifierGroth16.sol` with the tag's solc 0.8.20
-   and uses the artifact at
-   `$SP1_CONTRACTS/contracts/out/SP1VerifierGroth16.sol/SP1Verifier.json` (not `SP1_CONTRACTS/out`);
-2. starts Anvil on `127.0.0.1:8545`, chain ID 31337, and stops it on exit unless
-   `KEEP_ANVIL=1` is set (for the manual checks below);
-3. checks the deployed official verifier's `VERSION()`, `VERIFIER_HASH()` and `VK_ROOT()`, then
-   deploys `FlashProveZKVerifier` and `ExampleAgentVerifier`, reading the vkey, commitment ID,
-   accepted mask, status rule and agent from `config/flashprove.json`;
-4. sends the valid accepted bundle, a proof-tampered bundle, a public-values-tampered bundle, and
-   a repeat of the valid task;
-5. decodes every `VerificationCompleted` event, recomputes `verificationDigest`, and queries
-   `usedTasks(taskId)` independently for each distinct task;
-6. saves `cast tx` and the full receipt separately, ABI-decodes the actual transaction input, and
-   compares the decoded bundle to the tested bundle byte-for-byte;
-7. writes receipts, `*.input-check.json` and `*.summary.json` per case and exits nonzero on any
-   mismatch.
-
-The script always writes `$OUT/onchain/stack.json` after deployment, including in full mode. A
-Stage 4 and Stage 6 run can share the documented `$OUT`: Stage 6 replaces Stage 4's stack/summary
-files with its own current addresses/PID. If both stages' artifacts must be preserved separately,
-give each stage its own `OUT` (or copy the Stage 4 `onchain/` directory before Stage 6). There is no
-automatic overwrite protection.
-
-Run it with the §4 variables and the output of Stage 5:
+The step9 run also executed `host-exec` on the same ELF and inputs:
 
 ```sh
-# Stage 6 must not inherit Stage 4's STACK_ONLY/PORT/KEEP_ANVIL.
-unset STACK_ONLY KEEP_ANVIL
-export PORT=8545
+zkvm-prover/target/release/host-exec --root "$ROOT" --config "$CFG"
+```
+
+It printed `PASS`, matched the FPV1 block against `fp-host`, and measured 27,031,247,070 total
+cycles. This was executed in step9, not inferred.
+
+### 6.1 Earlier preflight gates (not executed in step9)
+
+The earlier pipeline also used a small-input mock and a small-input real Groth16 plus a real
+verifier smoke. They are retained here as **suggested reproduction gates**, not step9 acceptance
+records; this step9 run did not re-execute them.
+
+```sh
+SMOKE_CFG="$WORK/flashprove.smoke.step9.json"
+jq --arg elf "$ELF" --arg vk "$VK" \
+  '.program.elf = $elf | .program.vkey_record = $vk | .prover.mode = "cpu"' \
+  config/flashprove.smoke.json > "$SMOKE_CFG"
+
+# Mock: exercises the pipeline; the output is not a proof.
+zkvm-prover/target/release/fp-prover prove --root "$ROOT" \
+  --config "$SMOKE_CFG" --mock --mode cpu --out "$OUT/smoke-mock"
+
+# Small real Groth16: verifier-format gate, not the accepted call.
+zkvm-prover/target/release/fp-prover prove --root "$ROOT" \
+  --config "$SMOKE_CFG" --mode cpu --proof-mode groth16 \
+  --out "$OUT/small-groth16"
+
+# Deploy the real official verifier, keep Anvil alive, and call verifyProof directly.
+# STACK_ONLY alone only deploys; the cast call below is the actual verifier gate.
+(
+  SMALL_OUT="$OUT/small-groth16"
+  SMOKE_VERIFY_OUT="$OUT/small-groth16-onchain"
+  [ ! -e "$SMOKE_VERIFY_OUT" ] || { echo "choose a fresh smoke OUT"; exit 1; }
+  mkdir -p "$SMOKE_VERIFY_OUT"
+  export OUT="$SMOKE_VERIFY_OUT"
+  export STACK_ONLY=1 KEEP_ANVIL=1 PORT=8549 RPC="http://127.0.0.1:8549"
+  export BUNDLE="$SMALL_OUT/bundle.bin"
+  export SUMMARY="$SMALL_OUT/summary.json"
+  export VKEY=0x00b7a890fd9e87e628a3e61afcf69513c75e084c8b685693477678d7bec59e50
+  export CONFIG="$CFG"
+  export SP1_CONTRACTS="$WORK/sp1-contracts-v6.1.0"
+  : "${DEPLOYER_PRIVATE_KEY:?set a disposable local Anvil key; never commit it}"
+  docs/scripts/verify-onchain-local.sh
+
+  SP1_VERIFIER=$(jq -r '.official' "$OUT/onchain/stack.json")
+  PV_HEX="0x$(xxd -p -c 999999 "$SMALL_OUT/public_values.bin")"
+  PROOF_HEX="0x$(xxd -p -c 999999 "$SMALL_OUT/proof.bytes")"
+  cast call "$SP1_VERIFIER" "verifyProof(bytes32,bytes,bytes)" \
+    "$VKEY" "$PV_HEX" "$PROOF_HEX" --rpc-url "$RPC"
+  # Expected: rc=0 and no revert; the official v6.1.0 verifier accepted the small proof.
+  kill "$(jq -r '.anvil_pid' "$OUT/onchain/stack.json")" 2>/dev/null || true
+)
+```
+
+The smoke call is intentionally not an acceptance: its business layer should reject the
+synthetic call even when the real verifier accepts the proof format. Run it only after the
+step9 main proof has already been accepted.
+
+## 7. Local on-chain verification
+
+This was a disposable local Anvil chain, not a public deployment. The official `sp1-contracts`
+v6.1.0 source was checked out at
+`2ac5ecbbe473421a963d67e55f182e9a36576f7c`.
+
+Run the repository verifier script from `$ROOT` with the new vkey and the new bundle/summary. Use a
+fresh `OUT/onchain`; the script deploys the official Groth16 verifier, both wrapper layers, and runs
+the valid/tamper/repeat matrix:
+
+```sh
+PROOF_OUT="$OUT/accepted"
+VERIFY_OUT="$WORK/verify-onchain-step9"   # fresh, independent OUT
+[ ! -e "$VERIFY_OUT" ] || { echo "refusing to reuse $VERIFY_OUT; choose a fresh path"; exit 1; }
+mkdir -p "$VERIFY_OUT"
+export OUT="$VERIFY_OUT"
+export BUNDLE="$PROOF_OUT/bundle.bin"
+export SUMMARY="$PROOF_OUT/summary.json"
+export VKEY=0x00b7a890fd9e87e628a3e61afcf69513c75e084c8b685693477678d7bec59e50
+export CONFIG="$CFG"
+export SP1_CONTRACTS="$WORK/sp1-contracts-v6.1.0"
+export PORT=8547
 export RPC="http://127.0.0.1:$PORT"
-export BUNDLE="$OUT/accepted/bundle.bin"
-export SUMMARY="$OUT/accepted/summary.json"
+: "${DEPLOYER_PRIVATE_KEY:?set a disposable local Anvil key; never commit it}"
 docs/scripts/verify-onchain-local.sh
 ```
 
-The script stops Anvil on exit by default. For the manual `cast` checks below, set
-`KEEP_ANVIL=1`; it prints/records the PID and leaves the chain running. Stop it with
-`kill "$(jq -r '.anvil_pid' "$OUT/onchain/stack.json")"` when done. If you do not keep it alive,
-parse the saved `*.receipt.json` and `*.summary.json` offline instead of issuing live calls.
+`VKEY` is explicit so the script cannot fall back to the stale committed `config/vkey.json`.
+`BUNDLE` and `SUMMARY` are the new step9 files. The evidence run used a local keyless copy of the
+same script that signed with the unlocked Anvil dev account; its deployed verifier and matrix were
+identical. The public script above uses a disposable local key.
 
-For an audit trail, the recorded run used Anvil 1.10.0, chain ID 31337, the local RPC only, and
-the following matrix:
+| Item | Value |
+|---|---|
+| `SP1VerifierGroth16.sol` source SHA-256 | `48e1db5baca3b102242ebd88280b3689a088076688146cd0d98876f5dacb76d0` |
+| Complete verifier artifact JSON SHA-256 | `501cb171d70f4e98decfdca0b8e5f370727107f1f7e6c6dff91ca52df7d15ebe` |
+| Deployed official runtime bytecode SHA-256 | `33234020e6c444e888bf61444ee23141f6e2c6f5ebeb4631f2caca30b49a679b` |
+| `VERSION()` | `v6.1.0` |
+| `VERIFIER_HASH()` | `0x4388a21c687fdd5f218d7e3d13190cac4c5355818d3605fd5fb811df468ee696` |
+| `VK_ROOT()` | `0x002f850ee998974d6cc00e50cd0814b098c05bfade466d28573240d057f25352` |
 
-| Test | Task | Transaction | Event `valid` | `usedTasks` after |
-|---|---|---|---|---|
-| Tampered proof (`proofBytes[355]`) | `0xaf682cb0…b6cc5` | `0xd49fd474…f997c` | false | false |
-| Tampered public values (`publicValues[6710]`) | `0xe70a6869…12d078` | `0x2f7e89a1…79f1ba` | false | false |
-| Valid accepted bundle | `0x2523c642…bd730` | `0x90fb7afb…60db75` | **true** | **true** |
-| Repeat of the valid task | `0x2523c642…bd730` | `0x7326d9f5…59f207` | false | true (remains true) |
+The three hashes are different identities: the source hash, the artifact JSON hash, and the
+deployed runtime hash. None of them is `VERIFIER_HASH()`.
 
-The valid call's calldata decoded to the recorded `bundle.bin`, public values and proof bytes; the
-event's input hash, output hash, agent profile and `verificationDigest` were independently
-recomputed and matched. All four transactions had receipt status `0x1`; a rejected call emits
-`valid=false` rather than reverting. The three negative controls are therefore rejections at the
-contract/verifier layer, not absent transactions.
-
-A manual check of the two values that matter after each call. The script writes
-`$OUT/onchain/agent-deploy.json` and `$OUT/onchain/valid.summary.json`; set the variables from
-those files and the accepted summary:
-
-```sh
-AGENT_VERIFIER=$(jq -r '.contractAddress' "$OUT/onchain/agent-deploy.json")
-AGENT_ID=$(jq -r '.chain.authorized_agents[0]' "$ROOT/config/flashprove.json")
-INPUT_HASH=$(jq -r '.input_digest' "$OUT/accepted/summary.json")
-OUTPUT_HASH=$(jq -r '.output_hash' "$OUT/accepted/summary.json")
-TASK_ID=$(jq -r '.task' "$OUT/onchain/valid.summary.json")
-BUNDLE="$OUT/accepted/bundle.bin"
-
-# independent per-task consumption check
-cast call "$AGENT_VERIFIER" 'usedTasks(bytes32)(bool)' "$TASK_ID" --rpc-url "$RPC"
-
-# event digest: decode the data, then recompute the ERC-8274 preimage
-TOPIC0=$(cast keccak 'VerificationCompleted(bytes32,bytes32,bytes32,bool,bytes32,bytes32,bytes32,uint256,bytes,bytes)')
-DATA=$(jq -r --arg t "$TOPIC0" '.logs[] | select(.topics[0] == $t) | .data' "$OUT/onchain/valid.receipt.json")
-DEC=$(cast abi-decode 'f(bool,bytes32,bytes32,bytes32,uint256,bytes,bytes)(bool,bytes32,bytes32,bytes32,uint256,bytes,bytes)' "$DATA")
-PREIMAGE=$(cast abi-encode 'f(bytes32,bytes32,bytes32,bytes32,bool,bytes32,uint256,bytes,bytes)' \
-  "$TASK_ID" "$AGENT_ID" "$INPUT_HASH" "$OUTPUT_HASH" \
-  "$(sed -n '1p' <<<"$DEC")" "$(sed -n '4p' <<<"$DEC")" \
-  "$(sed -n '5p' <<<"$DEC" | awk '{print $1}')" \
-  "$(sed -n '6p' <<<"$DEC")" "$(sed -n '7p' <<<"$DEC")")
-cast keccak "$PREIMAGE"   # must equal topics[3] of the event
-```
-
-The wrapper's `verify` function is:
-
-```sh
-cast send "$AGENT_VERIFIER" 'verify(bytes32,bytes32,bytes32,bytes32,bytes)' \
-  "$TASK_ID" "$AGENT_ID" "$INPUT_HASH" "$OUTPUT_HASH" \
-  "0x$(xxd -p -c 999999 "$BUNDLE")" \
-  --rpc-url "$RPC" --private-key "$DEPLOYER_PRIVATE_KEY"
-```
-
-The script ABI-decodes the 7,232-byte bundle into `publicValues` (6,711 B) and `proofBytes`
-(356 B), flips the last byte **inside** the selected field (`proofBytes[355]` or
-`publicValues[6710]`), and re-encodes. `docs/scripts/bundle-tools.py` asserts that the target field
-changed exactly one byte, the other field is byte-identical, and the re-encoded bundle length is
-unchanged; it writes `tamper-proof.fields.json` / `tamper-pv.fields.json` with before/after hashes.
-It does not XOR byte 355/6710 of the whole ABI bundle, because those are different locations.
-Each negative case gets a new task; the repeat reuses the valid task. The field offsets are
-recorded properties of this bundle, not arbitrary offsets for another proof.
-
-The recorded local addresses were:
+Local addresses:
 
 | Contract | Address |
 |---|---|
-| Official `SP1Verifier` | `0x5FbDB2315678afecb367f032d93F642f64180aa3` |
-| `FlashProveZKVerifier` | `0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512` |
-| `ExampleAgentVerifier` | `0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0` |
+| Official `SP1VerifierGroth16` | `0x5fbdb2315678afecb367f032d93f642f64180aa3` |
+| `FlashProveZKVerifier` | `0xe7f1725e7734ce288f8367e1bb143e90bb3f0512` |
+| `ExampleAgentVerifier` | `0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0` |
 
-The official verifier artifact SHA-256 was `501cb171…15ebe`; the deployment's creation input and
-deployed runtime matched the artifact, and the valid bundle was exact in calldata. These are
-deterministic local-run addresses and transactions; they are not a public deployment.
+Deployment transactions all had receipt status `0x1`:
 
-## 6. Artifacts and hashes
+| Object | Transaction | Gas used |
+|---|---|---:|
+| Official verifier | `0x02f28cf71709fb708c5ef4633e7da4e20e824162cbe72800adefba6b9fc36452` | 2,634,905 |
+| ZK wrapper | `0x475725c0ccbae56a4ec875fa5f6b5ce2c4dcb5df9b3f3115aea6581ee2da2065` | 641,090 |
+| Agent wrapper | `0x81cf64b7e444e5626689d1f6d7c2afe679d2eefa3a96dd9c9014340cd303ad6c` | 906,129 |
 
-Accepted output directory (`out/accepted` in the recorded run):
+Immutable/configuration checks: `FlashProveZKVerifier.sp1Verifier` is the official verifier and
+`proofSystem` is `zk/sp1`; `ExampleAgentVerifier.verifier` is the ZK wrapper, its `metadata` is
+`abi.encode(new vkey)`, `commitmentId` is `0x79a5…22183`, `acceptedVerdicts` is `6`,
+`requireStatusZero` is true, and the configured agent is authorized. The official runtime bytecode
+matches the artifact; wrapper runtime bytecode embeds immutables, so its artifact hash is not
+expected to equal the runtime hash; the getters above are the configuration evidence.
+
+### Matrix
+
+Every transaction receipt status is `0x1`. The `VerificationCompleted` event came from the agent
+address; topic0 is
+`0x88599983653fd2e68733c0b02664ed41a66eeb7bd36a9746c8524ce98b34f40b`, and topic1/task,
+topic2/agent and topic3/verificationDigest were independently checked.
+
+| Test | Task | Transaction | Event `valid` | `usedTasks` after | Gas used |
+|---|---|---|---|---:|---:|
+| Valid new bundle | `0xd5af4f8c65b7d514552140b8715a98e7f54fbb6c735df57dada5f4370e1ac14b` | `0x9fb97f76fd4f8db1c0c572793cd7308c186d6bbb3234a612c27c838c0a08f305` | **true** | **true** | 312,779 |
+| Repeat of valid task | `0xd5af4f8c65b7d514552140b8715a98e7f54fbb6c735df57dada5f4370e1ac14b` | `0x3954061d0bc95fcd15bb9665f430f1e12d5d04eaa0ed1ecfe62a0e125d972662` | false | true (remains) | 44,930 |
+| Tampered proof (byte 355) | `0x0562e422fc96c72286118581e7fb61674766761f93f07fcf4f6d35248068e8a0` | `0xebf4c31b188fb7f419b4f937d5b7380204c7ce32cb9f77a27ac7fee600496643` | false | false | 2,827,965 |
+| Tampered public values (byte 127) | `0xf4c59564abbde9779eb2a4dabd9c3a0df775c6c1394bb1bd048f373290b5da2a` | `0x9f3d35dbcbfbc881e3d608d110ea99b4b97b37caff8b6ffa9ee34c5426568fda` | false | false | 285,752 |
+
+The valid call's calldata decoded to the exact 640-byte bundle; the public-values tamper changed
+one byte at offset 127, and the proof tamper changed one byte at offset 355. The repeat is a
+second transaction on the same task.
+
+Direct calls to the deployed official verifier used `out/public_values.bin` and
+`out/proof.bytes`: the valid pair returned successfully (`0x`, rc=0); the one-bit tampered proof
+and one-bit tampered public values both reverted with `ProofInvalid` (custom error
+`0x7fcdd1f4`). No mock verifier was used.
+
+## 8. Artifacts and hashes
 
 | File | Size (B) | SHA-256 |
 |---|---:|---|
-| `proof.bin` | 8,405 | `10464eba34f906fdbd75b5a0d1d3bdb8a8406141f774de5fbb704a35f87027d8` |
-| `proof.bytes` | 356 | `f75d969982f1652de7f6763ac7b88e4a02f080bf23f800fcb7d9dde5643c18d7` |
-| `public_values.bin` | 6,711 | `1f0bdac6c80e21bece7454bf22459bb1e3e96a1830e6c77bdfa494abd07c12ef` |
-| `public_values.hex` | 13,425 | `e6c8db805d7f1c776992242632d5e618ddc7e07c90d6fc59f137a47a3fc6134d` |
-| `bundle.bin` | 7,232 | `14c06322317057887f6b464919bae2f8b32b4acdd8869905be61a2320c0ae07a` |
-| `bundle.hex` | 14,467 | `e8bafd41b7b4aafd19737ff78ee8c52307d19ba33543aa1d81b10509e3ad22af` |
+| `proof.bin` | 1,822 | `9938aec96bf0e671f829c186754a465a990e0486e8700ee1c0a7c64e404e25ee` |
+| `proof.bytes` | 356 | `9b9f75248d1da45c3c8fc50f8ec48c00fd1467bba5b1c66147f9c27c98c874dc` |
+| `public_values.bin` | 128 | `83996c635c7acb17a9b91ff96d4b67ac93b3346dddf50fc91a8a3c8eb4686e4a` |
+| `public_values.hex` | 259 | `dd6965490f5cde5b695bac11b74e875cdee7c0da2c42b58d466d29aabf9f0b6f` |
+| `bundle.bin` | 640 | `f12d63c4945b0bb1fabdc59fb0767554b9c035b8c1eaf577dca76773a2f50a6c` |
+| `bundle.hex` | 1,283 | `b0b13c686bf09599579e43029232375a00f3b88881ed18d7f97f8ecef810dde1` |
 | `pv.bin` | 128 | `83996c635c7acb17a9b91ff96d4b67ac93b3346dddf50fc91a8a3c8eb4686e4a` |
-| `summary.json` | 959 | `89117bcce8cb77d44c8dced522f95ee7127ccf1c06b80ef4b2346b6371c76724` |
+| `summary.json` | 914 | `980c38236a8984b1783476d6871c80660a1498e4fbebb87e2c24a29a37b5aa06` |
 
-On-chain summary and key artifacts:
+The accepted `summary.json` records `proof_seconds=115111.714964549`, `proof_mode=groth16`,
+`proof_bytes=356`, `public_values_bytes=128`, `bundle_bytes=640`, `verdict=YES`, `call_status=0`,
+ELF SHA-256 `997a0f10…cac0`, and vkey `0x00b7a890…9e50`. The release copy of
+`summary.json` replaces the private ELF path with the attached ELF filename; use the release
+`SHA256SUMS` for its public checksum.
 
-| Item | SHA-256 |
+Exact values: `proof_bin_bytes=1822`, `proof_bytes_bytes=356`, `public_values_bytes=128`, `bundle_bytes=640`, `valid_gas=312779`, `repeat_gas=44930`, `tamper_proof_gas=2827965`, `tamper_pv_gas=285752`.
+
+Gas figures are observed from one local run. A reproduction does not need to match these
+values exactly; the acceptance condition is the event/usedTasks result, not equal gas.
+
+## 9. Measured resources and time
+
+| Item | Measurement |
 |---|---|
-| On-chain `summary.json` | `38ced174e15db0a2af926d77fd4a434958028376913a18803926fb12fa598b2a` |
-| Official verifier artifact | `501cb171d70f4e98decfdca0b8e5f370727107f1f7e6c6dff91ca52df7d15ebe` |
-| Valid bundle | `14c06322317057887f6b464919bae2f8b32b4acdd8869905be61a2320c0ae07a` |
-| Tampered-proof bundle | `46f4f30f3a56571223f60fd1d0d810b57ab17d77b74b92a712c24603d5c173d0` |
-| Tampered-PV bundle | `0517a80308cb238c53a5259969a8cedcd903fc0fc42a41d77c0fc61579fe9a38` |
+| Accepted proof | 115,111.714964549 s internal; 31 h 58 min 52 s command window |
+| Whole-machine used peak | 244,569,164 KiB (233.2 GiB), 5 s samples |
+| Process-tree RSS peak | 236,203,636 KiB (225.3 GiB) |
+| cgroup memory peak | 247,740,325,888 B (230.7 GiB) |
+| Minimum disk free | 1,920,030,636 KiB (1,831.0 GiB) |
+| TMPDIR / Docker root peak | 5,708 KiB / 7,081,868 KiB |
+| Prover CPU peak | 6,071% |
+| Samples | 22,042; no OOM, no redline, no monitor loss |
 
-The full `out/` set has eight files; `proof.bin` is the bincode-serialized
-`SP1ProofWithPublicValues`, while `proof.bytes` is the on-chain Groth16 proof and `bundle.bin`
-is the exact ABI encoding used in the transaction.
+The monitor was read-only and alert-only: crossing a threshold did not kill or restart the proof.
+The accepted run used no swap and no cgroup OOM event.
 
-## 7. Measured resources and time
+## 10. ELF and proof availability
 
-| Phase | Measurement | Caveat |
-|---|---|---|
-| Accepted proof | 115,206.248 s internal; 32 h 0 min 21 s command window | one run, one machine |
-| Accepted proof memory | 226.97 GiB whole-machine used peak (5 s samples); 222.21 GiB process-tree RSS peak | 5 s sampling is not an instantaneous upper bound |
-| Accepted proof disk | 1,847 GiB minimum free on `/` (recorded run) | elsewhere measured separately |
-| Accepted proof Docker root | 6.7524 GiB peak | local Docker storage |
-| Accepted proof inodes | 3,840 independent points, minimum 133,475,280 free | 30 s samples (not 5 s) |
-| Accepted proof samples | 22,081 samples; maximum gap 7 s, no gap > 10 s | 5 s sampler; blocked during `du`/`docker stats`; no missing-rate estimate is claimed |
-| gnark Groth16 container | about 25 s, seen by `docker ps`; no memory sample | 30 s `docker stats` missed the short container; whole-machine used includes it |
-| Small-input Groth16 | 150.9 s proving; 2.3 s setup | separate short run |
-| Guest build | 1 m 59 s wall; 7.445 GiB whole-machine peak | sampled window, not a hard bound |
-| Approved build disk | 1,856.40 GiB minimum free (corrected) | corrected from raw samples; see the evidence record |
+The public `v1.0.0`, `v1.0.1`, and `v1.1.0` release assets predate this run. Their ELF and proof
+files are **not** this run's new ELF (`997a0f10…cac0`, 12,241,992 B) or this run's proof. Do not
+download an older ELF or proof and present it as this record.
 
-No swap was configured; no OOM event or kernel OOM line was observed. The accepted run's process
-cgroup memory limit was `max`; the scope disappeared when the process exited, so the final cgroup
-peak was not sampled. These limitations are part of the record, not estimates to be presented as
-exact peaks.
+**Replay the recorded proof:** obtain the step9 release assets, verify `SHA256SUMS`, then
+use the recorded CPU vkey with `public_values.bin` and `proof.bytes` against the official v6.1.0
+Groth16 verifier. To replay the full wrapper path, use `bundle.bin` and `summary.json` as in §7.
+Neither replay requires generating another proof. The matching guest ELF is needed to check the
+ELF-to-vkey binding, not for proof verification itself. The private evidence archive is not a release asset.
 
-## 8. What this proves, and what it does not
+**Try rebuilding the guest:** use source commit `5d1afd74…` and compare the resulting ELF
+SHA-256 with the value above. A cold-cache rebuild matching that hash has not been demonstrated.
+An ELF with a different hash must not be treated as the recorded guest.
 
-- It proves that this accepted example's verifier claim was accepted by the SP1 guest, that the
-  resulting Groth16 proof verified through the official v6.1.0 verifier, and that the wrapper
-  accepted the exact bundle on a local chain once.
-- It does not prove that the input is legitimate, that the weights are hidden, or that the GPU
-  CUDA prover follows the same path; this run is CPU-only and uses the accepted synthetic
-  fixtures.
-- It does not establish a public deployment. All chain activity was a disposable local Anvil
-  chain; no testnet or mainnet transaction exists.
-- It does not claim byte-for-byte rebuild determinism. The approved ELF is an identified artifact;
-  a different build is a different program identity until its vkey is regenerated and bound.
-- The public evidence record is a sanitized index of hashes and receipts. Raw logs and the full
-  private archive are not linked from this repository; a sanitized evidence bundle is pending a
-  separate publication review. No private URL is used here.
+## 11. Reproduction checklist
 
-## 9. Reproduction checklist
-
-1. From the current repository checkout, build the host tools (§4).
-2. Download the ELF from v1.0.0 or build the guest with §2.3; record its size and SHA-256. Verify
-   size `12,242,912` and SHA `f31e45a8…b860b` **before** doing anything with the vkey. If they
-   differ, stop: this is a new identity, not the recorded proof.
-3. Point both `config/flashprove.json` and `config/flashprove.smoke.json` at the Docker output,
-   then run `gen-vkey --update`; require `--check-elf` and `--check` to print `MATCH`.
-4. Run `fp-pv manifest --check` and `fp-prover --plan --mode cpu --proof-mode groth16`.
-5. Run the smoke mock and compare with `fp-pv` (Stage 2); expect `NO`, not an acceptance.
-6. Run the small-input real Groth16 and the real verifier (Stage 4); expect the real verifier to
-   accept the proof and the business wrapper to reject the smoke call.
-7. Run the accepted CPU Groth16 proof with the approved ELF and inputs (Stage 5); require
-   `verdict=YES`, `call_status=0`, and `fp-pv check` `MATCH`.
-8. Deploy the official v6.1.0 verifier and the wrapper stack locally (Stage 6); send the valid
-   bundle and the three negative controls; require the matrix in §5.
-9. Compare the **identity fields** in §2 to §6: ELF size/SHA-256, vkey, input digest, output hash,
-   commitment, verdict and call status. These are the fields a new run must reproduce. The
-   proof/PV/bundle hashes and `summary.json`'s elapsed time are properties of the recorded run; a
-   new proof may differ in bytes and timing. If an identity field differs, stop: you are on a
-   different program or input, and the old proof is not evidence for it.
-10. If you downloaded a published evidence archive, verify its SHA256SUMS first; that checks the
-    integrity of the downloaded originals. It is separate from the identity check for a new run.
+1. Check out source commit `5d1afd74a6537473b8ee252398cf15be2da7a110`.
+2. Build the host tools and the Docker guest (§2.3/§4). Verify ELF size `12,241,992` and SHA-256
+   `997a0f10…cac0` before creating a vkey.
+3. Create a temporary config/record; run `gen-vkey --update`, `--check-elf`, and `--check`.
+   Require vkey `0x00b7a890…9e50` and `MATCH`; do not overwrite the committed record.
+4. Run `fp-pv manifest --check` and `fp-prover --plan --mode cpu --proof-mode groth16`; require
+   `MATCH`, `PLAN ONLY`, and the new ELF/vkey.
+5. Run one real CPU Groth16 proof; require `rc=0`, `verified locally`, `verdict=YES`,
+   `call_status=0`, and `fp-pv check MATCH`.
+6. Deploy the official v6.1.0 Groth16 verifier and wrapper stack on a local Anvil chain; send the
+   valid bundle and the negative controls; require the event and `usedTasks` results in §7.
+   Record gas separately; an exact match is not an acceptance condition.
+7. Compare **identity fields** (ELF SHA-256/size, vkey, input digest, output hash, commitment,
+   verdict, status). `proof.bin` bytes, proof hashes and proof time are properties of this run;
+   a new proof may differ. If an identity field differs, stop: it is a different program or input.

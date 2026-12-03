@@ -6,8 +6,10 @@ which commits only the 128-byte FPV1 block. The bundle was then verified on a lo
 through the official `sp1-contracts` v6.1.0 verifier, `FlashProveZKVerifier` and
 `ExampleAgentVerifier`, with the same controls as the CPU run.
 
-This report records the run and how to reproduce it on a Slurm cluster without root or Docker. The
-CPU run it compares against is [end-to-end-cpu-groth16.md](end-to-end-cpu-groth16.md). All on-chain
+This report records the GPU run and how to reproduce it on a Slurm cluster without root or Docker.
+It is a **historical GPU-specific record** using the 821a guest; the current canonical CPU result
+is the [step9 CPU report](end-to-end-cpu-groth16.md) (ELF `997a0f10…cac0`, 128-byte public values,
+640-byte bundle, 312,779 gas). The v1.0.0 comparisons below are retained as history. All on-chain
 work was local; nothing was deployed to a testnet or mainnet.
 
 ## 1. Result at a glance

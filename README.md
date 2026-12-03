@@ -5,7 +5,7 @@
 # flashprove-onchain-verifier
 
 **Generate on-chain proofs for AI inference verification (based on [FlashProve]) using SP1 and
-ERC-8274, with a 356-byte proof and a verification transaction costing only 486,216 gas.**
+ERC-8274, with a 356-byte proof and a verification transaction costing 312,779 gas in the step9 CPU run.**
 
 ## Implementation
 
@@ -112,20 +112,22 @@ grep -rn "use std\|extern crate std\|static mut" rust-verifier/fp-core/src/ \
   && echo VIOLATION || echo NO_STD_OK
 ```
 
-The verification key is frozen in `config/vkey.json` and tied to the guest ELF: rebuild the guest
-and it no longer matches. `docs/handoff.md` records the values and how to re-derive them.
+The checked-in `config/vkey.json` identifies the historical GPU guest (`821a5322…`, vkey
+`0x00c70855…`). The step9 CPU run below used guest `997a0f10…` and vkey `0x00b7a890…`.
+Do not use the checked-in vkey for the step9 proof; see the [CPU report](docs/end-to-end-cpu-groth16.md)
+for the exact vkey and temporary configuration.
 
 ## End-to-end verification
 
 | Prover | Proof | Proof generation | Proof size | On-chain bundle size | Verification gas |
 |---|---|---:|---:|---:|---:|
-| CPU | SP1 Groth16 | 32 h 0 min 6 s | 356 B | 7,232 B | 486,216 gas |
+| CPU | SP1 Groth16 | 31 h 58 min 31.7 s | 356 B | 640 B | 312,779 gas |
 | GPU | SP1 Groth16 | 1 h 6 min 9 s | 356 B | 640 B | 312,803 gas |
 
-CPU run on: Intel Xeon 6982P-C, 64 vCPUs, 512 GiB RAM · Peak memory: 226.97 GiB (whole machine, sampled).
-GPU run on: 1× NVIDIA A100-SXM4-80GB, 32 cores · Peak host memory: 11.7 GiB. It proves the 128-byte
-public values guest from #8, which is where the smaller bundle and the 35.7% lower gas come from
-([GPU report](docs/end-to-end-gpu-groth16.md)).
+CPU run on: Intel Xeon 6982P-C, 64 vCPUs, 512 GiB RAM · Peak memory: 233.2 GiB (whole machine, sampled).
+GPU run on: 1× NVIDIA A100-SXM4-80GB, 32 cores · Peak host memory: 11.7 GiB. The GPU report is a
+historical GPU-specific run; both the step9 CPU run and the GPU run use 128-byte public values and a
+640-byte bundle, so the on-chain gas is about 312.8k on both ([GPU report](docs/end-to-end-gpu-groth16.md)).
 
 > **GPU compute credit**
 >

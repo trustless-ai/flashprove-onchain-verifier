@@ -3,6 +3,12 @@
 *Historical run record: paths such as `zkvm/config` and `zkvm/contracts` predate the `zkvm` →
 `zkvm-prover` rename.*
 
+> **Current canonical CPU end-to-end result: step9.** The current CPU Groth16 record is
+> [end-to-end-cpu-groth16.md](end-to-end-cpu-groth16.md): ELF `997a0f10…cac0`,
+> vkey `0x00b7a890…9e50`, `host-exec` cycles 27,031,247,070, 128-byte public values,
+> 640-byte bundle. The B1/B2 ELF, vkey and cycle figures below are the historical
+> readiness round, not the current CPU result.
+
 on-chain side makes everything on the SP1 path ready except the real proving run, which belongs to a
 machine with a GPU. The guest's public output now carries a fixed 128-byte block (`FPV1`) with the
 commitment ID, the verdict and the digests of the canonical inputs and the `result-v1` line; an
@@ -117,7 +123,7 @@ words. `gen-vkey --check-elf` prints `MATCH` for this ELF.
 **`setup` cost**: 16 min 36 s wall on a loaded 10-core Mac (6,475 s user time, 652% CPU). This is
 the one-time ELF → vkey derivation; `fp-prover` repeats it at proving start.
 
-### B2 — the guest runs and matches `fp-host`
+### B2 — the guest runs and matches `fp-host` (historical readiness round)
 
 `host-exec` executes the guest with SP1's CPU executor (no proving) on the accepted example and
 compares:
