@@ -119,6 +119,7 @@ src/anchor/ModelCommitmentAnchor.sol      the commitment-ID anchor registry (no 
 src/interfaces/                           IProofVerifier, IAgentVerifier, IAgentVerifiable,
                                           IERC165, ISP1Verifier, IModelCommitmentAnchor
 src/examples/ExampleAgentVerifier.sol     one complete IAgentVerifier, for reference
+src/examples/AnchoredAgentVerifier.sol    the same, plus isAnchored on the decoded commitment ID (anchor check 1)
 src/mocks/MockSP1Verifier.sol             accepts a placeholder proof; local chains only
 test/zk/                                  the zk contract's tests, including the negative controls
 test/attestation/                         the committee contract's interface-level tests
@@ -314,6 +315,12 @@ the committee layout is still being settled, so it is deployed by hand for now.
 `src/examples/ExampleAgentVerifier.sol` is the worked example: it binds one `IProofVerifier`, one
 program vkey, one commitment ID and an accepted-verdict mask, authorizes a set of agents, consumes
 the task ID on success, and lets a failed attempt be retried. Copy the shape, replace the policy.
+
+`src/examples/AnchoredAgentVerifier.sol` wires the anchor's on-chain check beside it: it extends `ExampleAgentVerifier`, keeps every binding
+check, and also requires `isAnchored(anchorer, commitmentId)` on the same decoded commitment ID, under the one anchorer the deployment
+chose. An anchor by another anchorer does not count, a revoked anchor stops verification at once, and a failed attempt does not consume
+the task (`test/AnchoredAgentVerifier.t.sol`). It is check 1 only: it binds no artifact bytes, so the client still runs check 2
+(`isLive` or `scripts/recompute-anchor.py --expect`).
 
 Three things are yours to decide, not the verifier's: which verdicts count (`YES` alone, or also
 `WITHIN_LIMITS`), whether `call_status` must be zero, and which commitment ID this application
