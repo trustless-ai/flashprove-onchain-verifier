@@ -123,13 +123,14 @@ contract ExampleAgentVerifier is IAgentVerifier, IAgentProofProfile, IERC165 {
         );
     }
 
-    /// @notice The application checks on the decoded FPV1 block. External so `verify` can turn a
-    ///         malformed block into `valid = false` instead of a revert.
+    /// @notice The application checks on the decoded FPV1 block. Called as `this.checkBinding` so `verify`
+    ///         can turn a malformed block into `valid = false` instead of a revert. Public and virtual so
+    ///         an extension (AnchoredAgentVerifier) can add checks on the same decoded block.
     function checkBinding(
         bytes calldata proof,
         bytes32 inputHash,
         bytes32 outputHash
-    ) external view returns (bool) {
+    ) public view virtual returns (bool) {
         (bytes memory publicValues, ) = abi.decode(proof, (bytes, bytes));
         FlashProvePublicValues.Values memory values = FlashProvePublicValues.decode(publicValues);
         if (values.commitmentId != commitmentId) return false;
