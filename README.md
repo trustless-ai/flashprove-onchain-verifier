@@ -123,11 +123,16 @@ for the exact vkey and temporary configuration.
 |---|---|---:|---:|---:|---:|
 | CPU | SP1 Groth16 | 31 h 58 min 31.7 s | 356 B | 640 B | 312,779 gas |
 | GPU | SP1 Groth16 | 1 h 6 min 9 s | 356 B | 640 B | 312,803 gas |
+| GPU, full-size example | SP1 Groth16 | 14 h 6 min 14 s | 356 B | 640 B | 312,779 gas |
 
 CPU run on: Intel Xeon 6982P-C, 64 vCPUs, 512 GiB RAM · Peak memory: 233.2 GiB (whole machine, sampled).
 GPU run on: 1× NVIDIA A100-SXM4-80GB, 32 cores · Peak host memory: 11.7 GiB. The GPU report is a
 historical GPU-specific run; both the step9 CPU run and the GPU run use 128-byte public values and a
 640-byte bundle, so the on-chain gas is about 312.8k on both ([GPU report](docs/end-to-end-gpu-groth16.md)).
+GPU full-size run on: 1× NVIDIA A100-SXM4-80GB · Peak host memory: 66.7 GiB · Peak GPU memory: 25.8 GiB. It proves
+FlashProve's own `examples/full-size` (Maverick's shape, synthetic weights, an 18.8 MB FlashProve proof) instead of
+the small fixture, under its own guest vkey `0x007d9930…`; the on-chain cost is the same
+([full-size report](docs/end-to-end-gpu-fullsize-groth16.md)).
 
 > **GPU compute credit**
 >

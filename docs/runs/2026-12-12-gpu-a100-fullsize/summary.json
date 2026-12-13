@@ -1,0 +1,23 @@
+{
+  "backend": "sp1",
+  "bundle_bytes": 640,
+  "call_status": 0,
+  "circuit_version": "v6.1.0",
+  "commitment_id": "0x7a285919b43961861d9839530c26725accf26aa6d74e3c2afa31b9dc6bcd18fe",
+  "elf": "zkvm-prover/target/elf-compilation/riscv64im-succinct-zkvm-elf/release/guest",
+  "elf_sha256": "02499ab8ca91cd4ee8e0a432392b7cbfeb76534aefd96adfc6661a5236a802b3",
+  "elf_size": 12241728,
+  "input_digest": "0x3f7e7fbf794dbc20dd0e114ea616d0128f06e3f30cc1091b531705364f28967c",
+  "on_chain": true,
+  "output_hash": "0x9f4302297b0870eec5a9fa2e6dfd8b59c1fbcd80b5ba50be38f06c9abfd08592",
+  "program": "flashprove-verifier",
+  "proof_bytes": 356,
+  "proof_mode": "groth16",
+  "proof_seconds": 50773.674862721,
+  "public_values_bytes": 128,
+  "schema": "fp-sp1-proof/v1",
+  "sdk_version": "6.10.0",
+  "sp1_version": "v6.1.0",
+  "verdict": "YES",
+  "vkey": "0x007d9930dab38ed109c27a722c9dae977dab8b82f2ed5fd384017a32cd57e802"
+}

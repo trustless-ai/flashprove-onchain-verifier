@@ -1,0 +1,25 @@
+{
+  "schema": "fp-vkey/v1",
+  "program": {
+    "name": "flashprove-verifier",
+    "elf_path": "zkvm-prover/target/elf-compilation/riscv64im-succinct-zkvm-elf/release/guest",
+    "elf_sha256": "02499ab8ca91cd4ee8e0a432392b7cbfeb76534aefd96adfc6661a5236a802b3",
+    "elf_size": 12241728
+  },
+  "sp1": {
+    "sdk_version": "6.10.0",
+    "circuit_version": "v6.1.0",
+    "vkey_bytes32": "0x007d9930dab38ed109c27a722c9dae977dab8b82f2ed5fd384017a32cd57e802",
+    "vkey_hash_bytes": "0x3ecc986d2ce3b442384f4e4549dae9776d5c5c174bb57f4e0802f4654d57e802",
+    "vkey_hash_u32": [
+      1053595757,
+      753120322,
+      944721477,
+      1239083383,
+      1834769431,
+      1270185806,
+      134411365,
+      1297606658
+    ]
+  }
+}

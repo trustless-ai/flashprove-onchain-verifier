@@ -1,0 +1,10 @@
+{
+  "label": "tamper-proof",
+  "task": "0xa2de02fd0b71e4b5deeb9a47c824cf25f9fa606b0bf4aab57b59962cfddde484",
+  "tx": "0x061a5e346b752278d6895501c0e359babfb4c70d05fa84536b3d364842e13ca1",
+  "valid": false,
+  "usedTasks": false,
+  "digest": "0x6aab86075b1fd03cf0d7b3be63face2d3d12e4f00202ce93c7e75f1767f8640c",
+  "digest_topic": "0x6aab86075b1fd03cf0d7b3be63face2d3d12e4f00202ce93c7e75f1767f8640c",
+  "input_check": "tamper-proof.input-check.json"
+}

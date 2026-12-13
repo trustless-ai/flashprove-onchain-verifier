@@ -12,6 +12,7 @@ run does not cover.
 | [proving-readiness.md](proving-readiness.md) | The on-chain side, ready: keys, public values, contracts, prover drivers |
 | [end-to-end-cpu-groth16.md](end-to-end-cpu-groth16.md) | The completed accepted CPU Groth16 run: identity, six gates, artifacts, local on-chain closure and limits |
 | [end-to-end-gpu-groth16.md](end-to-end-gpu-groth16.md) | The GPU Groth16 run of the 128-byte public values guest on one A100: artifacts, independent checks, gas before and after, and how to reproduce it on a Slurm cluster |
+| [end-to-end-gpu-fullsize-groth16.md](end-to-end-gpu-fullsize-groth16.md) | The GPU Groth16 run of FlashProve's full-size example (Maverick's shape, synthetic weights) on one A100: identity, checks, local on-chain gas and limits |
 | [evidence-record.md](evidence-record.md) | Sanitized public record of the accepted run: hashes, local receipts and the verification matrix |
 
 The evidence record is a factual summary, not the full raw evidence.

@@ -1,0 +1,36 @@
+{
+  "schema": "fp-sp1-config/v1",
+  "program": {
+    "name": "flashprove-verifier",
+    "elf": "zkvm-prover/target/elf-compilation/riscv64im-succinct-zkvm-elf/release/guest",
+    "vkey_record": "config/vkey.fullsize.json"
+  },
+  "inputs": {
+    "config_dir": "upstream/FlashProve/examples/full-size/config",
+    "ivk_dir": "upstream/FlashProve/examples/full-size/ivk",
+    "request": "upstream/FlashProve/examples/full-size/example.req",
+    "y": "upstream/FlashProve/examples/full-size/example.y",
+    "proof": "upstream/FlashProve/examples/full-size/example.proof",
+    "id_file": "upstream/FlashProve/examples/full-size/ID.txt"
+  },
+  "fp_host": "rust-verifier/target/debug/fp-host",
+  "prover": {
+    "mode": "cuda",
+    "proof_mode": "groth16",
+    "output_dir": "out/zkvm-prover/full-size"
+  },
+  "chain": {
+    "rpc_url": "http://127.0.0.1:8545",
+    "sp1_verifier": null,
+    "program_vkey": null,
+    "commitment_id": "0x7a285919b43961861d9839530c26725accf26aa6d74e3c2afa31b9dc6bcd18fe",
+    "accepted_verdicts": [
+      "YES",
+      "WITHIN_LIMITS"
+    ],
+    "require_status_zero": true,
+    "authorized_agents": [
+      "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8"
+    ]
+  }
+}

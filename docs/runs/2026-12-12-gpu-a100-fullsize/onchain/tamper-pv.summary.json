@@ -1,0 +1,10 @@
+{
+  "label": "tamper-pv",
+  "task": "0x382cf4ca8b746e201572eaf4f069edbdc198f737b92970ebe494240fb2d00bc1",
+  "tx": "0xe587c17b7a0267fb8293c4c77af49b9e5d482154a3fa6122d2f11cf6d52b3f92",
+  "valid": false,
+  "usedTasks": false,
+  "digest": "0x0bcdc3e18c944f684d3f7a8272265ded4027ee606c29329d9cd2be05abed7a97",
+  "digest_topic": "0x0bcdc3e18c944f684d3f7a8272265ded4027ee606c29329d9cd2be05abed7a97",
+  "input_check": "tamper-pv.input-check.json"
+}

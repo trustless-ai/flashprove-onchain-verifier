@@ -1,0 +1,22 @@
+{
+  "bundle_changed_offsets": [
+    223
+  ],
+  "bundle_len_after": 640,
+  "bundle_len_before": 640,
+  "bundle_sha256_after": "0cdf37bf4c1da6d92cef73b19d81242034edcac65a9681147248847bd53ee09a",
+  "bundle_sha256_before": "7e41a77f408c7a26ac1a7f25a94e37b3b08eaa0ca66d5b5535fff33f6d39123a",
+  "bundle_single_byte_change": true,
+  "field": "pv",
+  "field_offset": 127,
+  "field_sha256_after": "75c400f3d9fa06c9f8325c8df2ece4923f9a0843bf7e6dea8b3bc07284187174",
+  "field_sha256_before": "bdeb40c97c6e96260a6feb13376f836d1334bde2c9865563969669fad4853ff3",
+  "field_size": 128,
+  "other_field_sha256_after": "53857666c58a60bf64ad595571c3ed91fa8419bef5d71e8cb26659d7e03fd350",
+  "other_field_sha256_before": "53857666c58a60bf64ad595571c3ed91fa8419bef5d71e8cb26659d7e03fd350",
+  "other_field_size": 356,
+  "other_field_unchanged": true,
+  "target_changed_offsets": [
+    127
+  ]
+}

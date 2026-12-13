@@ -1,0 +1,61 @@
+{
+  "entry_number": 0,
+  "files": [
+    {
+      "name": "policy",
+      "path": "upstream/FlashProve/examples/full-size/config/policy.txt",
+      "sha256": "ce9e126bb3ba7179319a31981a3fc36ca505d738348971f379dfc795f94a3fae",
+      "size": 2629
+    },
+    {
+      "name": "layout",
+      "path": "upstream/FlashProve/examples/full-size/config/layout.txt",
+      "sha256": "a99b964bbd3648d6e3b4007fc9370b5c70c7e9668848daa039820bc9e03e8f80",
+      "size": 224975
+    },
+    {
+      "name": "kl",
+      "path": "upstream/FlashProve/examples/full-size/config/KL.bin",
+      "sha256": "1c3191164c5113fd04d5108a469d7b3d17f4ccb3256e8a676d15bdc94435b919",
+      "size": 2784
+    },
+    {
+      "name": "key",
+      "path": "upstream/FlashProve/examples/full-size/ivk/key.bin",
+      "sha256": "618ec7616226dd6e523149ba2980307b11c9b86c0fb019464800e38ebd512700",
+      "size": 3290496
+    },
+    {
+      "name": "entry",
+      "path": "upstream/FlashProve/examples/full-size/ivk/leaf/0.bin",
+      "sha256": "110774691c4aa7301e929c27e26f2a9fd0915118b3aba1b99857d6120c8aafc3",
+      "size": 2942944
+    },
+    {
+      "name": "request",
+      "path": "upstream/FlashProve/examples/full-size/example.req",
+      "sha256": "beac7388e182a1419b253f388c784248935f90937e1f850f62bdb8c89a75d30f",
+      "size": 4104
+    },
+    {
+      "name": "y",
+      "path": "upstream/FlashProve/examples/full-size/example.y",
+      "sha256": "03a1f9fc844a69e4e4c8d2e6604501d715bda767e2cdb2d53c71348309ae0d39",
+      "size": 4
+    },
+    {
+      "name": "proof",
+      "path": "upstream/FlashProve/examples/full-size/example.proof",
+      "sha256": "efa762e20f72b64e183ad6f688eccf5b2b79649928d8e3a2a96645645dd08af9",
+      "size": 18779540
+    },
+    {
+      "name": "id",
+      "path": "upstream/FlashProve/examples/full-size/ID.txt",
+      "sha256": "4524aea5dd64a055f329a20e3b7cb0c6ebf34d5f27ef3d9b1ab7259bf647fb14",
+      "size": 64
+    }
+  ],
+  "input_digest": "3f7e7fbf794dbc20dd0e114ea616d0128f06e3f30cc1091b531705364f28967c",
+  "schema": "fp-input-manifest/v1"
+}

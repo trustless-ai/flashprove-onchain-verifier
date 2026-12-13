@@ -1,0 +1,10 @@
+{
+  "label": "valid",
+  "task": "0xb450cafeab26b828f9d570dcf36f448f9151a2196451c66fc757df13fe6526f4",
+  "tx": "0xafb23a3dffdf64d3a026448d66c4b1836e436e9f34e58769d5727c02f5c028d6",
+  "valid": true,
+  "usedTasks": true,
+  "digest": "0x369d4ec4cb5f07e6d7ac6e4e9beaf419829cbdebaa4a47febde9ac281f924b6e",
+  "digest_topic": "0x369d4ec4cb5f07e6d7ac6e4e9beaf419829cbdebaa4a47febde9ac281f924b6e",
+  "input_check": "valid.input-check.json"
+}
