@@ -1,4 +1,6 @@
-# ME Hub execution records
+# ME Hub execution records for the small fixture
+
+See [the full-size deployment](../README.md#full-size-synthetic-inference-on-me-hub) for the later application and transaction records.
 
 ## Mainnet · EVM chain 2404
 
