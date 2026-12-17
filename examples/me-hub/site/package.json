@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@ethereumjs/common": "10.1.0",
+    "@ethereumjs/evm": "10.1.0",
+    "@ethereumjs/statemanager": "10.1.0",
+    "@ethereumjs/util": "10.1.0",
+    "esbuild": "0.25.12",
+    "ethers": "6.15.0",
+    "solc": "0.8.24",
+    "solc820": "npm:solc@0.8.20"
+  },
+  "name": "flashprove-harbor-lab",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/entry.js --bundle --minify --target=es2022 --outfile=dist/assets/engine.js"
+  }
+}

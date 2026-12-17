@@ -1,0 +1,1 @@
+import {verifyCase,specimen} from './evm.js';window.FlashProve={verifyCase,specimen};

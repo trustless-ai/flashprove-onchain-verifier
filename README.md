@@ -7,6 +7,8 @@
 **Generate on-chain proofs for AI inference verification (based on [FlashProve]) using SP1 and
 ERC-8274, with a 356-byte proof and a verification transaction costing 312,779 gas in the step9 CPU run.**
 
+See the [ME Hub example](examples/me-hub/) for the deployed verifier, signed mainnet receipts and read-only checks for both synthetic fixtures.
+
 ## Implementation
 
 **Two stateless [ERC-8274] `IProofVerifier` implementations for [FlashProve] inference proofs — one

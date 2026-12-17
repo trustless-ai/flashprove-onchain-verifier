@@ -1,0 +1,286 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:03.706
+A service returns the next token for a model you chose.
+
+2
+00:00:03.706 --> 00:00:07.075
+How can a smart contract check where it came from?
+
+3
+00:00:07.075 --> 00:00:12.536
+Anthropic's FlashProve supplies an inference proof that software can
+check off chain.
+
+4
+00:00:12.536 --> 00:00:16.099
+We made that verification usable by a smart contract.
+
+5
+00:00:16.099 --> 00:00:22.433
+We prove that a particular verifier ran, so the contract never has
+to rerun the model.
+
+6
+00:00:22.433 --> 00:00:28.436
+The example on screen uses synthetic weights, eight layers and a
+sixty-four token request.
+
+7
+00:00:28.436 --> 00:00:33.152
+The original inference proof is about four point one five megabytes.
+
+8
+00:00:33.152 --> 00:00:38.261
+The input digest binds ten inputs in the order specified by the
+verifier.
+
+9
+00:00:38.261 --> 00:00:42.191
+Those inputs describe the evidence that the Rust verifier reads.
+
+10
+00:00:42.191 --> 00:00:50.681
+For the output, the verifier hashes the canonical result line with
+SHA-256, excluding its final newline.
+
+11
+00:00:50.681 --> 00:00:54.396
+The original digest ends in hexadecimal forty-three.
+
+12
+00:00:54.396 --> 00:01:00.062
+Off chain, a Rust verifier checks the FlashProve evidence inside the
+SP1 guest.
+
+13
+00:01:00.062 --> 00:01:03.984
+The guest commits both digests in its public values.
+
+14
+00:01:03.984 --> 00:01:08.061
+A separate prover produces a Groth16 proof for this program.
+
+15
+00:01:08.061 --> 00:01:12.545
+The contract can check the proof using the expected program key.
+
+16
+00:01:12.545 --> 00:01:16.574
+The guest also commits the model commitment and verdict.
+
+17
+00:01:16.574 --> 00:01:21.498
+A consuming application checks these values against its policy
+before acting.
+
+18
+00:01:21.498 --> 00:01:25.408
+Here is the actual verifier running inside this browser.
+
+19
+00:01:25.408 --> 00:01:29.318
+It executes Solidity bytecode with the published proof bundle.
+
+20
+00:01:29.318 --> 00:01:31.055
+Let's choose Original result.
+
+21
+00:01:31.055 --> 00:01:36.238
+The input digest, output digest and program key are from our
+published synthetic run.
+
+22
+00:01:36.238 --> 00:01:39.569
+Look at the last byte of the claimed output.
+
+23
+00:01:39.569 --> 00:01:40.962
+Press Run verifier.
+
+24
+00:01:40.962 --> 00:01:47.463
+The local EVM runs the SP1 pairing check and the wrapper compares
+both digests.
+
+25
+00:01:47.463 --> 00:01:49.327
+The contract returned true.
+
+26
+00:01:49.327 --> 00:01:53.054
+The original claim matches the proven public values.
+
+27
+00:01:53.054 --> 00:01:54.665
+Now select Change output.
+
+28
+00:01:54.665 --> 00:01:59.093
+Keep the proof, input digest and program key exactly the same.
+
+29
+00:01:59.093 --> 00:02:02.716
+Change only the last bit of the claimed output.
+
+30
+00:02:02.716 --> 00:02:07.203
+The last byte changes from forty-three to forty-two in hexadecimal.
+
+31
+00:02:07.203 --> 00:02:09.894
+Running the verifier again returns false.
+
+32
+00:02:09.894 --> 00:02:12.586
+The contract caught the altered claim.
+
+33
+00:02:12.586 --> 00:02:15.193
+The third case tests a different boundary.
+
+34
+00:02:15.193 --> 00:02:20.406
+Keep both expected digests fixed, but flip the last bit of the proof
+itself.
+
+35
+00:02:20.406 --> 00:02:23.592
+This time the underlying proof check fails.
+
+36
+00:02:23.592 --> 00:02:25.868
+The same verifier returns false.
+
+37
+00:02:25.868 --> 00:02:31.796
+A real application can use these boolean results to decide whether
+to advance a task.
+
+38
+00:02:31.796 --> 00:02:36.142
+The browser demo makes the checks repeatable without connecting a
+wallet.
+
+39
+00:02:36.142 --> 00:02:41.145
+The published A100 run produced a three hundred fifty-six byte
+proof.
+
+40
+00:02:41.145 --> 00:02:44.783
+The public values occupy one hundred twenty-eight bytes.
+
+41
+00:02:44.783 --> 00:02:48.421
+The ABI bundle totals six hundred forty bytes.
+
+42
+00:02:48.420 --> 00:02:56.284
+Our project measured three hundred twelve thousand eight hundred
+three gas for the complete local Anvil verification transaction.
+
+43
+00:02:56.284 --> 00:03:03.423
+The real Maverick benchmark covers one greedy next token after a
+thousand and twenty-four input tokens.
+
+44
+00:03:03.423 --> 00:03:08.776
+Our full-size synthetic example has native Rust and C plus plus
+agreement.
+
+45
+00:03:08.776 --> 00:03:11.007
+Full-size recursive cost remains unmeasured.
+
+46
+00:03:11.007 --> 00:03:17.328
+Inside the compact bundle, two offsets and two length words take one
+hundred twenty-eight bytes.
+
+47
+00:03:17.328 --> 00:03:20.699
+The public statement takes another one hundred twenty-eight.
+
+48
+00:03:20.699 --> 00:03:24.492
+The proof occupies three hundred eighty-four bytes after padding.
+
+49
+00:03:24.492 --> 00:03:26.181
+Open the public statement.
+
+50
+00:03:26.181 --> 00:03:32.094
+The verifier hashes a four hundred forty byte result report without
+a trailing newline.
+
+51
+00:03:32.094 --> 00:03:35.050
+That report records what the verifier checked.
+
+52
+00:03:35.050 --> 00:03:38.006
+Changing its claimed digest tests this binding.
+
+53
+00:03:38.006 --> 00:03:41.242
+A local Anvil receipt shows a different check.
+
+54
+00:03:41.242 --> 00:03:43.669
+An accepted task is marked used.
+
+55
+00:03:43.669 --> 00:03:49.331
+Submitting that same task again emits a false verdict even with the
+original proof.
+
+56
+00:03:49.331 --> 00:03:52.972
+For a clean output comparison, use two fresh tasks.
+
+57
+00:03:52.972 --> 00:04:02.389
+On ME testnet, chain ID four hundred, we replayed all three cases at
+block five million six hundred thirty-one thousand four hundred
+three.
+
+58
+00:04:02.389 --> 00:04:04.079
+The original returned true.
+
+59
+00:04:04.079 --> 00:04:07.881
+The changed output and changed proof each returned false.
+
+60
+00:04:07.881 --> 00:04:13.796
+The replay kit includes the exact call data, block hash and raw RPC
+responses.
+
+61
+00:04:13.796 --> 00:04:17.997
+These unsigned calls left no persistent contract or transaction
+receipt.
+
+62
+00:04:18.000 --> 00:04:21.100
+We then deployed the verifier on ME Hub mainnet.
+
+63
+00:04:21.100 --> 00:04:24.500
+With two fresh tasks and the same proof,
+the original passed.
+
+64
+00:04:24.500 --> 00:04:29.600
+Changing one bit of the output digest
+left the second task unused.
+
+65
+00:04:29.600 --> 00:04:41.530
+Compute for this work was provided on Deucalion (CNCA/FCCN) under project 2026.00071.INOVIA.VERTICECRIATIVO, awarded by FCT through the BSC AI Factory.

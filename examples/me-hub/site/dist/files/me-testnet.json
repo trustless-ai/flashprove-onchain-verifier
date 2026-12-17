@@ -1,0 +1,46 @@
+{
+  "network": "Meta Earth EVM testnet",
+  "endpoint": "http://118.175.0.249:8545",
+  "chainId": 400,
+  "blockNumber": 5631403,
+  "blockHash": "0x0261a7ead341747ede8086fa7115fe45b9d675ede00b792437e83dee00a5dd35",
+  "blockTimestamp": "2026-12-02T10:54:18.000Z",
+  "recordedAt": "2026-12-02T10:54:27.239Z",
+  "method": "eth_call",
+  "callType": "unsigned contract creation simulation; no broadcast, contract persistence or receipt",
+  "cases": [
+    {
+      "name": "recorded",
+      "requestSha256": "ea06f8a0b286cca4880380984697cb58ba2ecbc6457f7ea3aa1733966130cf48",
+      "calldataBytes": 11521,
+      "gasLimit": 10000000,
+      "raw": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000001"
+      }
+    },
+    {
+      "name": "changedOutput",
+      "requestSha256": "e4f25ad5241aefda2f17ebc8facd4ae4ceb52bb3d6b522c2485cec0b7dc48246",
+      "calldataBytes": 11521,
+      "gasLimit": 10000000,
+      "raw": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "changedProof",
+      "requestSha256": "d21db0e617d790353c85d77d508b0d8015c669b13f7f300d1e1fe6e34cc9da71",
+      "calldataBytes": 11521,
+      "gasLimit": 10000000,
+      "raw": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}
