@@ -42,7 +42,7 @@ if target in ('deck', 'package'):
         render.code(render.links[j]['url'], 10).save(f'qr{j}.png')
     # Select the illustrated portion of each scene before captions appear.
     scenes = [(11, (0, 280, 1920, 820)), (14, (0, 295, 1920, 682)),
-              (26, (0, 283, 1920, 670)), (28, (1020, 280, 1880, 810))]
+              (26, (0, 283, 1920, 670))]
     for i, (beat, bounds) in enumerate(scenes):
         start, duration = render.m[beat][:2]
         render.frame(start + duration * .8).crop(bounds).save(f'art{i}.png')

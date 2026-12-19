@@ -10,6 +10,7 @@ def cut(l):
  j=min(breaks,key=lambda j:abs(len(l)/2-j)-19*(l[j-1] in '.!?')-9*(l[j-1]==',')-6*(l[j+1:].split()[0] in ['and','that','with','so','but','for','to','from','a','on','in','an']))
  return cut(l[:j])+cut(l[j+1:])
 def wrap(l):
+ if l.startswith("university researchers, systems architects"):return l.replace(", systems",",|systems").split("|")
  if len(l)<48:return [l]
  j=min([j for j,c in enumerate(l) if c==' '],key=lambda j:abs(len(l)/2-j)-7*(l[j-1] in '.,?'))
  return [l[:j],l[j+1:]]
@@ -32,7 +33,15 @@ for n in range(1,9):
  timings.append(dur);pos=0
  for line in text:
   start=t+timings[pos]
-  for piece in cut(line):
+  pieces = cut(line)
+  if n == 7:
+   pieces = re.split(r'(?<=\.) ', line)
+  if n == 8 and line.startswith("We're Trustless AI."):
+   pieces = ["We're Trustless AI.", "Our global open-source community brings together",
+             "university researchers, systems architects working in industry,",
+             "and independent developers and contributors."]
+   assert " ".join(pieces) == line
+  for piece in pieces:
    s=t+timings[pos];pos+=len(clean(spoken(piece)));e=t+timings[pos]
    subs.append([s,e,wrap(piece)])
   marks.append([start,e-start,n,line])

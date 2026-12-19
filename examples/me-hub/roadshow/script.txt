@@ -26,8 +26,9 @@
 6|For example, Softmax turns scores into probabilities. Attention needs those very same probabilities.
 6|Starting from the output, we can work backward through the operations and check that their claims agree on the data they share.
 6|We're still investigating how to do this across a whole model. The deployed prototype uses the FlashProve and SP1 route.
-7|So what did we demonstrate? A mainnet contract checked a three hundred and fifty-six byte proof for a full-size synthetic example.
-7|It accepted the matching result and rejected a one-bit change. Our next goal is to bring down the time it takes to produce that proof.
-8|We're Trustless AI, a nonprofit open source community of researchers, developers, and contributors around the world.
-8|We bring AI and cryptography together so people can check the systems they rely on. Verifiable inference is one part of that work.
-8|If you can offer GPU time or help fund compute, we'd love to hear from you. You'll find the code and our community on GitHub.
+7|Our plan has three stages. First, we established a baseline on ME Hub mainnet.
+7|Now we're building zkIE. It reuses intermediate tensors from the model run. We'll test whether this shortens proving time.
+7|Next, we plan to open a distributed network. Users would pay nodes to check inference claims. Anyone could verify the results on chain.
+8|We're Trustless AI. Our global open-source community brings together university researchers, systems architects working in industry, and independent developers and contributors.
+8|We work on AI, cryptography and decentralization.
+8|We are seeking funding for GPU time and test machines.

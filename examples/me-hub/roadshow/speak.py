@@ -4,7 +4,7 @@ class NoRedirect(req.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):return None
 opener=req.build_opener(NoRedirect())
 def spoken(s):
- for k,v in [('ME Hub','M E Hub'),('SP1','S P One'),('Groth16','Groth sixteen'),('FlashProve','Flash Prove'),('DeepProve','Deep Prove'),('A100','A one hundred'),('Llama 4','Llama four'),('Softmax','softmax')]:s=s.replace(k,v)
+ for k,v in [('zkIE','Z K I E'),('ME Hub','M E Hub'),('SP1','S P One'),('Groth16','Groth sixteen'),('FlashProve','Flash Prove'),('DeepProve','Deep Prove'),('A100','A one hundred'),('Llama 4','Llama four'),('Softmax','softmax')]:s=s.replace(k,v)
  return s
 def synthesize(i):
  text=' '.join(spoken(line[2:]) for line in Path('script.txt').read_text().splitlines() if int(line[0])==i)

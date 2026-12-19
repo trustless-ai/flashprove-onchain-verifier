@@ -10,8 +10,8 @@ Play HARBOR-MiniMax.mp4 for the narrated demo with English captions. HARBOR.pptx
 - 01:35 Llama 4 Maverick architecture with synthetic weights
 - 02:23 ME Hub mainnet verification
 - 03:16 Research in progress on checking shared intermediate values
-- 03:56 Results and proving time
-- 04:14 Community and compute support
+- 03:56 From a mainnet prototype to a public verification network
+- 04:23 Trustless AI and funding for GPU time and test machines
 
 ## Inspect the mainnet result
 ME Hub chain 2404 · contract 0xa40a2fd7F96e0f65104A77D26832B0BB94A85b14

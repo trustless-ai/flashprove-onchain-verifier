@@ -59,17 +59,32 @@ pic('art2.png',0,211,1280,258,'Softmax writes probabilities and attention reads 
 line('Softmax produces the probabilities that attention reads.',70,485,30,fg,true)
 line('We are exploring how to check these shared values backward through the model.',70,546,25)
 foot(org+'/zkIE')
-slide('RESULTS','The contract detected a one-bit change',0,report+'\n'+chain)
-pic('art3.png',685,210,550,339,'Illustration of a model output surface')
-line('356 bytes',70,216,78,accent,true);line('Groth16 proof for the synthetic test',70,336,29)
-line('0x92     Accepted',70,426,32,'#5CEAD7',true);line('0x93     Rejected',70,487,32,'#FF9060',true)
-line('Our next goal is to shorten the 14 hours of offchain proving time.',70,617,29,fg,true)
+slide('ROADMAP','From a mainnet prototype to a public network',0,report+'\n'+chain+'\nhttps://'+org+'/zkIE')
+const stages=[
+ ['COMPLETED','#5CEAD7','Establish the on-chain baseline',
+  'ME Hub used 375,000 gas per test transaction with a 356-byte proof.',
+  'Proving took 14 h 06 min on one NVIDIA A100.'],
+ ['IN PROGRESS',accent,'Shorten proving time with zkIE',
+  'We are reusing intermediate tensors from the model run to test',
+  'whether zkIE can reduce end-to-end proving time.'],
+ ['PLANNED','#FF9060','Open a distributed AI verification network',
+  'Users would pay nodes to check inference claims. The nodes would',
+  'record results on chain for anyone to verify.']
+]
+stages.forEach(([state,color,title,first,second],i)=>{
+ const y=211+i*156
+ line((i+1)+'   '+state,70,y+6,21,color,true,231)
+ line(title,315,y,34,fg,true)
+ line(first,315,y+51,25,sub)
+ line(second,315,y+86,25,sub)
+})
 slide('OPEN SOURCE COMMUNITY','',2,'https://'+org+'\n'+credit);logo()
-line('Trustless AI',70,176,78,fg,true)
-line('We are a nonprofit open source community',70,320,30)
-line('working on AI and cryptography.',70,366,30)
-line('GPU time and funding help us run larger tests.',70,468,28,accent,true)
-line('Join us on GitHub',70,545,27,fg,true,550,'left','https://'+org)
+line('Trustless AI',70,122,72,accent,true)
+line('Our global open-source community brings together',70,253,28)
+line('university researchers, systems architects working',70,294,28)
+line('in industry, and independent developers and contributors.',70,335,27)
+line('We work on AI, cryptography and decentralization.',70,415,28,'#5CEAD7',true)
+line('We are seeking funding for GPU time and test machines.',70,509,26,accent,true)
 line(credit.slice(0,credit.indexOf('under project')).trim(),70,624,17,sub)
 line(credit.slice(credit.indexOf('under project')),70,650,17,sub)
 await (await PresentationFile.exportPptx(p)).save('../HARBOR.pptx')

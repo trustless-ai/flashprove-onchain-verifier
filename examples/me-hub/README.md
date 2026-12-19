@@ -46,7 +46,7 @@ The explorer links use native Hub transaction hashes. The JSON receipts use EVM 
 
 ## Reproduce
 
-Open `site/dist/index.html` locally for the browser demo or run `python3 serve.py` from this directory. The interactive demo uses the small fixture. The video and slides describe that demonstration. See the [full-size report](../../docs/end-to-end-gpu-fullsize-groth16.md) for the completed larger run.
+Open `site/dist/index.html` locally for the browser demo or run `python3 serve.py` from this directory. The interactive demo uses the small fixture. The [video](site/dist/files/flashprove-roadshow.mp4) and [slides](site/dist/files/FlashProve-HARBOR.pptx) show the full-size synthetic experiment on ME Hub mainnet and the three-stage roadmap. See the [full-size report](../../docs/end-to-end-gpu-fullsize-groth16.md) for the completed larger run.
 
 From this directory with Node 22.12+ and npm, run the following commands. After installation the first group works offline.
 

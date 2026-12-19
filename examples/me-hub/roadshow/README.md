@@ -1,6 +1,7 @@
 # HARBOR roadshow
 
-See the [viewing guide and mainnet evidence](GUIDE.md). The renderer reads the checked-in ME Hub receipts and explorer mappings. It never signs or broadcasts transactions.
+[Video](../site/dist/files/flashprove-roadshow.mp4) · [Slides](../site/dist/files/FlashProve-HARBOR.pptx) · [Subtitles](../site/dist/files/flashprove-roadshow.en.srt) · [Viewing guide and mainnet evidence](GUIDE.md)
+ The renderer reads the checked-in ME Hub receipts and explorer mappings. It never signs or broadcasts transactions.
 
 ## Local build
 

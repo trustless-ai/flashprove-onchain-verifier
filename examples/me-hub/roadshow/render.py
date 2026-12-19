@@ -136,9 +136,9 @@ def frame(t):
  i=max(0,bisect.bisect_right(times,t+.02)-1);start,dur,ch,_=m[i];e=t-start;u=sat(e/dur)
  light=i in [4,5,6,7,12,13,14,18,23,24,25,26,27]
  bg,fg,accent,sub,rule,warn=(paper,ink,'#087464','#475f58','#c4d1c7','#b94221') if light else (ink,paper,green,muted,dim,red)
- if i in [0,1,30,31,32]:bg='#000000'
+ if i in [0,1] or ch==8:bg='#000000'
  im=Image.new('RGB',(W,H),bg);draw=ImageDraw.Draw(im)
- names=['HARBOR 2026','VERIFICATION COSTS','PROOF PIPELINE','FULL-SIZE EXPERIMENT','ME HUB MAINNET    /    CHAIN 2404','RESEARCH IN PROGRESS','RESULTS','OPEN SOURCE COMMUNITY']
+ names=['HARBOR 2026','VERIFICATION COSTS','PROOF PIPELINE','FULL-SIZE EXPERIMENT','ME HUB MAINNET    /    CHAIN 2404','RESEARCH IN PROGRESS','ROADMAP','OPEN SOURCE COMMUNITY']
  txt(105,72,'github.com/trustless-ai',32,accent,'M');txt(1810,72,names[ch-1],28,sub,'m','rm')
  line(105,119,1810,119,rule,2);line(105,119,105+1705*t/total,119,accent,4)
  if t>=total-8.7:
@@ -266,30 +266,51 @@ def frame(t):
   rows('Can the second task pass on retry?', [('A   Used task','…bfd08592','Replay rejected'),('B   Open task','…bfd08593','Mismatch rejected'),('B   Same task','…bfd08592','Correction accepted')],e*.49)
   note('Read-only call at block 16,598,360   /   The task ID stayed fixed during the correction.')
  elif i in range(23,28):flow(i,e,u)
- elif i in (28,29):
-  headline('The contract detected a one-bit change')
-  field(t,1420,589,.68)
-  txt(98,410,'356 bytes',131,accent,'b')
-  txt(109,550,'Full-size synthetic example',48,fg,'a')
-  txt(109,650,'0x92   Accepted',42,teal,'M')
-  txt(109,735,'0x93   Rejected',42,warn,'M')
-  note('Next goal   /   Reduce the 14 hours needed for off-chain proving.')
+ elif ch==7:
+  headline('From a mainnet prototype to a public network')
+  stages = [
+   ('COMPLETED', 'Establish the on-chain baseline',
+    'ME Hub mainnet   /   356-byte proof   /   375,000 gas per test transaction',
+    'Off-chain proving took 14 h 06 min on one NVIDIA A100.'),
+   ('IN PROGRESS', 'Shorten proving time with zkIE',
+    'Reuse intermediate tensors from the model run.',
+    'Compare end-to-end proving time with the A100 baseline.'),
+   ('PLANNED', 'Open a distributed AI verification network',
+    'Users would pay nodes to check inference claims.',
+    'Nodes would record results on chain for anyone to verify.')]
+  line(144,346,144,752,rule,4)
+  for j,(status,title,first,second) in enumerate(stages):
+   y=346+203*j
+   active=i==28+j
+   color=(teal,green,red)[j]
+   if j and i>=28+j:
+    line(144,y-168,144,y-168+133*ease((t-times[28+j])/.65),teal,4)
+   dot(144,y,35,color if active else rule)
+   txt(144,y,str(j+1),36,ink if active else fg,'b','mm')
+   txt(208,y,status,31,color,'M')
+   txt(500,y,title,52,fg if i>=28+j else sub,'b',width=1300)
+   if i>=28+j:
+    txt(500,y+63,first,36,fg if active else sub,'r',width=1300)
+    txt(500,y+110,second,36,fg if active else sub,'r',width=1300)
+   if active:
+    line(208,y+42,208+222*ease(u),y+42,color,4)
  else:
   robot(t,1486,501,512)
-  txt(103,295,'Trustless AI',126,accent,'b')
-  txt(107,428,'A global nonprofit open source community',48,fg,'a',width=1050)
-  txt(107,514,'Researchers, developers and contributors',39,sub,'r')
-  if i>=31:txt(108,612,'AI, cryptography and verifiable inference',42,fg,'a')
-  if i==32:
-   txt(108,735,'Contribute GPU time or fund compute',51,accent,'b')
-   txt(108,823,'github.com/trustless-ai',40,fg,'m')
+  txt(103,249,'Trustless AI',116,accent,'b')
+  txt(107,376,'Our global open-source community',51,fg,'a')
+  for j,role in enumerate(['University researchers','Systems architects working in industry','Independent developers and contributors']):
+   dot(117,465+62*j,6,teal)
+   txt(145,465+62*j,role,41,fg,'r')
+  if i>=32:txt(107,696,'AI, cryptography and decentralization',47,teal,'b')
+  if i==33:
+   txt(107,797,'We are seeking funding for GPU time and test machines.',42,accent,'a',width=1590)
  if t<total-8.7:
   line(105,911,1810,911,rule)
   for aa,bb,ls in subs:
    if aa<=t<bb:
     for j,s in enumerate(ls):txt(960,989+(j-(len(ls)-1)/2)*52,s,43,fg,'a','mm',width=1740)
     break
- for z in [4,8,12,17,23,28,30]:
+ for z in [4,8,12,17,23,28,31]:
   dt=t-times[z]+.02
   if -.36<dt<.25:
    front=int(W*ease((dt+.36)/.33));back=int(W*ease((dt+.06)/.31))
@@ -302,7 +323,7 @@ if __name__=='__main__':
    thumb=Image.new('RGB',(1600,5*225))
    for k in range(20):
     j=k+20*p
-    tt=times[j]+m[j][1]*.81 if j<33 else [285,179,190,15,110,165,278][j-33]
+    tt=times[j]+m[j][1]*.81 if j<34 else [285,179,190,15,110,165,278][j-34]
     thumb.paste(frame(tt).resize((400,225)),(k%4*400,k//4*225))
    thumb.save(f'preview{p}.jpg',quality=93)
  else:
