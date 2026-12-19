@@ -236,7 +236,7 @@ def frame(t):
    txt(x,580,desc,41,mix(rule,fg,v),'a')
    txt(x,685,tag,32,mix(rule,sub,v),'m')
    line(x,358,x+(370 if j==2 else 500)*v,358,accent,5)
-  note('Deucalion   /   The 14-hour measurement covers off-chain proving.')
+  note('The 14-hour measurement covers off-chain proving on a single NVIDIA A100.')
  elif i==17:
   headline('Two fresh tasks on ME Hub mainnet')
   for j,z in enumerate((b,c)):

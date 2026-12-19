@@ -8,10 +8,10 @@ Play HARBOR-MiniMax.mp4 for the narrated demo with English captions. HARBOR.pptx
 - 00:32 Proof size and gas
 - 00:59 FlashProve, SP1 and Groth16
 - 01:35 Llama 4 Maverick architecture with synthetic weights
-- 02:26 ME Hub mainnet verification
-- 03:18 Research in progress on checking shared intermediate values
-- 03:59 Results and proving time
-- 04:16 Community and compute support
+- 02:23 ME Hub mainnet verification
+- 03:16 Research in progress on checking shared intermediate values
+- 03:56 Results and proving time
+- 04:14 Community and compute support
 
 ## Inspect the mainnet result
 ME Hub chain 2404 · contract 0xa40a2fd7F96e0f65104A77D26832B0BB94A85b14

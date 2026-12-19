@@ -13,7 +13,7 @@
 4|Here's the scale of the test. The example has forty-eight layers and a hundred and twenty-eight routed experts. Its weights are synthetic.
 4|The request starts with twenty-four prompt tokens. The model generates another thousand, bringing the sequence to one thousand and twenty-four.
 4|The proof covers those thousand generated tokens and the very next token after the sequence. That's one thousand and one outputs in all.
-4|The original proof measured eighteen point seven eight megabytes. On Deucalion, an NVIDIA A100 with eighty gigabytes of memory spent about fourteen hours and six minutes proving the verification.
+4|The original proof measured eighteen point seven eight megabytes. An NVIDIA A100 with eighty gigabytes of memory spent about fourteen hours and six minutes proving the verification.
 4|That's the time spent off chain. The resulting Groth16 proof is just three hundred and fifty-six bytes.
 5|Let's look at two real transactions on ME Hub mainnet. We used the same proof and input, with a fresh task for each claim.
 5|Look at the last byte of the output digest. The original ends in hexadecimal nine two. Flipping the lowest bit changes it to nine three.
