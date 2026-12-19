@@ -1,5 +1,7 @@
 # FlashProve on ME Hub
 
+See the [HARBOR roadshow](roadshow/) for the English demo script, presentation and video build instructions.
+
 ## Full-size synthetic inference on ME Hub
 
 The [December 12 GPU run](../../docs/end-to-end-gpu-fullsize-groth16.md) produced a 356-byte Groth16 proof for a full-size synthetic fixture. We deployed a second [ExampleAgentVerifier](../../contracts/src/examples/ExampleAgentVerifier.sol) on each network with that run's program key and model commitment. Each instance reuses its network's SP1 verifier and adapter. The agent ID allowlist alone does not authenticate senders. No funds are settled by the application.

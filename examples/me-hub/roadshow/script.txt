@@ -1,0 +1,33 @@
+1|Suppose a smart contract receives an answer from an AI service. The service says it used the model you requested.
+1|How can the contract check that claim without running the model itself?
+1|At Trustless AI, we ask the service to send a proof along with the answer. The proof ties the output to a specific model and input.
+1|For HARBOR, we put that check on ME Hub mainnet, using a synthetic example at the scale of Llama 4 Maverick.
+2|Two costs determine whether a proof is practical on chain. First, how much data does the transaction carry?
+2|In our example, the original proof takes up nearly nineteen million bytes. Sending it all would put that data into the transaction.
+2|Then there's the cost of verification. Even if the proof fits, the contract has a limited gas budget to check it.
+2|We wanted to reduce both the data we send and the work the contract does.
+3|Projects like FlashProve and DeepProve show how to prove inference off chain. Our prototype builds on Anthropic's open source FlashProve.
+3|We run a Rust implementation of the FlashProve verifier inside SP1. It checks the original evidence and records what it verified.
+3|SP1 produces a compact Groth16 proof that this verification ran successfully.
+3|On ME Hub, the contract checks the outer proof, enforces the model commitment and program key, and compares the input and output digests.
+4|Here's the scale of the test. The example has forty-eight layers and a hundred and twenty-eight routed experts. Its weights are synthetic.
+4|The request starts with twenty-four prompt tokens. The model generates another thousand, bringing the sequence to one thousand and twenty-four.
+4|The proof covers those thousand generated tokens and the very next token after the sequence. That's one thousand and one outputs in all.
+4|The original proof measured eighteen point seven eight megabytes. On Deucalion, an NVIDIA A100 with eighty gigabytes of memory spent about fourteen hours and six minutes proving the verification.
+4|That's the time spent off chain. The resulting Groth16 proof is just three hundred and fifty-six bytes.
+5|Let's look at two real transactions on ME Hub mainnet. We used the same proof and input, with a fresh task for each claim.
+5|Look at the last byte of the output digest. The original ends in hexadecimal nine two. Flipping the lowest bit changes it to nine three.
+5|Both transactions succeeded. To see what the contract actually decided, we need to read the verification event.
+5|For the original digest, the event says valid is true. The contract marks the task as used.
+5|For the altered digest, valid is false. That task stays open. Scan either code to inspect the corresponding transaction.
+5|We also retried the second task with the original digest in a read-only call. It passed, isolating the effect of that single bit.
+6|Fourteen hours is a long wait. Could we build a proof from data the model already produces during one run?
+6|Take one Transformer block. In the forward pass, each operation reads values from earlier steps and writes a new value.
+6|For example, Softmax turns scores into probabilities. Attention needs those very same probabilities.
+6|Starting from the output, we can work backward through the operations and check that their claims agree on the data they share.
+6|We're still investigating how to do this across a whole model. The deployed prototype uses the FlashProve and SP1 route.
+7|So what did we demonstrate? A mainnet contract checked a three hundred and fifty-six byte proof for a full-size synthetic example.
+7|It accepted the matching result and rejected a one-bit change. Our next goal is to bring down the time it takes to produce that proof.
+8|We're Trustless AI, a nonprofit open source community of researchers, developers, and contributors around the world.
+8|We bring AI and cryptography together so people can check the systems they rely on. Verifiable inference is one part of that work.
+8|If you can offer GPU time or help fund compute, we'd love to hear from you. You'll find the code and our community on GitHub.
