@@ -156,8 +156,11 @@ and is separate: V1 proofs, keys and commitments are not compatible with V2.
 
 The contract keeps the same `verify(...)` interface, but uses a V2-specific proof profile and
 requires the authenticated gap bound `G` to be below the deployment threshold. V2 has been
-checked with the official toy proof and mocked contract tests; full-size and on-chain
-end-to-end verification are not yet validated. See the [V2 report](docs/flashprove-2-compatibility.md).
+checked with the official toy proof and mocked contract tests. A real CPU SP1 Groth16
+outer proof is accepted by the SP1 verifier, while the V2 adapter returns false for the
+toy statement. See the [replay instructions and evidence](docs/runs/2026-12-20-cpu-toy-groth16/)
+and [V2 report](docs/flashprove-2-compatibility.md); production and public-chain
+end-to-end verification remain unvalidated.
 
 ## Contribution
 
