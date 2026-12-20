@@ -1,0 +1,9 @@
+[workspace]
+resolver = "2"
+members = ["fp2-core", "guest-v2", "host-v2"]
+
+[profile.release]
+panic = "abort"
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

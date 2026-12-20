@@ -29,15 +29,15 @@ contract FlashProve2ZKVerifier is IProofVerifier, IERC165 {
     bytes32 public immutable programVKey;
     bytes32 public immutable weightsCommitment;
     bytes32 public immutable safeguardCommitment;
-    /// @notice Inclusive maximum for G, in units of 1/1024 nat.
-    uint256 public immutable maxGapBound;
+    /// @notice Exclusive upper threshold for G, in units of 1/1024 nat.
+    uint256 public immutable gapThreshold;
 
     constructor(
         address verifier_,
         bytes32 vkey_,
         bytes32 weights_,
         bytes32 safeguard_,
-        uint256 maximum_
+        uint256 threshold_
     ) {
         require(verifier_.code.length != 0, "FP2: verifier has no code");
         require(
@@ -48,7 +48,7 @@ contract FlashProve2ZKVerifier is IProofVerifier, IERC165 {
         programVKey = vkey_;
         weightsCommitment = weights_;
         safeguardCommitment = safeguard_;
-        maxGapBound = maximum_;
+        gapThreshold = threshold_;
     }
 
     /// @notice Metadata is the configured vkey as abi.encode(bytes32); it cannot override it.
@@ -74,7 +74,7 @@ contract FlashProve2ZKVerifier is IProofVerifier, IERC165 {
                 return s.domain == STATEMENT_DOMAIN && s.verified && s.ending <= 1
                     && s.inputDigest == inputHash && s.outputDigest == outputHash
                     && s.weightsCommitment == weightsCommitment
-                    && s.safeguardCommitment == safeguardCommitment && s.gapBound <= maxGapBound;
+                    && s.safeguardCommitment == safeguardCommitment && s.gapBound < gapThreshold;
             } catch {
                 return false;
             }
@@ -106,7 +106,7 @@ contract FlashProve2ZKVerifier is IProofVerifier, IERC165 {
                 programVKey,
                 weightsCommitment,
                 safeguardCommitment,
-                maxGapBound
+                gapThreshold
             )
         );
     }

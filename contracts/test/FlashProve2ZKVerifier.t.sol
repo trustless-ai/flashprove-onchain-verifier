@@ -32,9 +32,9 @@ contract FlashProve2ZKVerifierTest is TestBase {
             verifier.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(abi.encode(s), hex"46502d50"));
     }
 
-    function test_inclusiveThreshold() public view {
+    function test_strictThreshold() public view {
         assertTrue(check(statement(99)), "below");
-        assertTrue(check(statement(100)), "equal");
+        assertFalse(check(statement(100)), "equal");
         assertFalse(check(statement(101)), "above");
     }
 
@@ -98,9 +98,9 @@ contract FlashProve2ZKVerifierTest is TestBase {
         FlashProve2ZKVerifier exact =
             new FlashProve2ZKVerifier(address(mock), VK, WEIGHTS, GUARD, 0);
         FlashProve2ZKVerifier.Statement memory s = statement(0);
-        assertTrue(
+        assertFalse(
             exact.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(abi.encode(s), hex"46502d50")),
-            "zero threshold"
+            "zero threshold must reject zero"
         );
     }
 

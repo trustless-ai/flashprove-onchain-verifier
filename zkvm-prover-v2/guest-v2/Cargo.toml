@@ -1,0 +1,15 @@
+[package]
+name = "guest-v2"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sp1-zkvm = "=6.10.0"
+fp2-core = { path = "../fp2-core" }
+fp-pv = { path = "../../zkvm-prover/fp-pv" }
+
+[[bin]]
+name = "guest-v2"
+path = "src/main.rs"
+test = false
