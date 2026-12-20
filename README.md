@@ -7,31 +7,7 @@
 **Generate on-chain proofs for AI inference verification (based on [FlashProve]) using SP1 and
 ERC-8274, with a 356-byte proof and a verification transaction costing 312,779 gas in the step9 CPU run.**
 
-## FlashProve versions and entry points
-
-Choose the FlashProve version first. Each column is a separate verification path.
-
-| Entry point | V1: FlashProve 0.16.0 | V2: FlashProve 2 (0.20.0) |
-|---|---|---|
-| Upstream source | [Pinned `upstream/FlashProve` submodule](upstream/FlashProve) | [Pinned upstream commit `c0b90132`](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69) |
-| Native verification, outside SP1 | [`fp-host`](rust-verifier/fp-host/src/main.rs); upstream reference: `cp_verify` | Upstream [`fv verify`](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/proved/README.md); client entry point: `./fp verify` |
-| Local SP1 host (execute only) | [`host-exec`](zkvm-prover/host-exec/src/main.rs) | [`host-v2`](zkvm-prover-v2/host-v2/src/main.rs), a stored-fixture harness |
-| SP1 guest (verifies the native FlashProve proof) | [`guest::main`](zkvm-prover/guest/src/main.rs), using `fp-core` and emitting FPV1 public values | [`guest-v2::main`](zkvm-prover-v2/guest-v2/src/main.rs), using `fp2-core` and emitting the V2 public statement |
-| On-chain ERC-8274 entry point (verifies the outer SP1 proof) | [`FlashProveZKVerifier.verify(...)`](contracts/src/zk/FlashProveZKVerifier.sol#L29) | [`FlashProve2ZKVerifier.verify(...)`](contracts/src/zk/v2/FlashProve2ZKVerifier.sol#L57) |
-
-Both contracts expose the same `IProofVerifier.verify(inputHash, outputHash, metadata, proof)`
-ABI. Select the verifier and proof profile explicitly; `proofSystem()` is `zk/sp1` on both and does
-not identify the version. Do not mix the two versions' proofs, keys, commitments, or input/output
-digest encodings. The separate committee-attestation path is not a third FlashProve version.
-
-V2 binds both commitments and checks the authenticated clipped-gap bound `G < gapThreshold`
-against the immutable deployment threshold. Its current guest supports one client without
-linked commitments, shared layouts, or veiled clients. Validation so far is the upstream
-stored toy on native `fv` and in SP1 execution, plus contract tests with a mock SP1 verifier.
-The toy emits `verified=false`; there is no validated full-size V2 proof or V2 on-chain run.
-See the [V2 compatibility and reproduction report](docs/flashprove-2-compatibility.md).
-
-## V1 implementation and committee attestation
+## Implementation
 
 **Two stateless [ERC-8274] `IProofVerifier` implementations for [FlashProve] inference proofs — one
 backed by a zk proof, one backed by a committee attestation. Deploy either once; every agent
@@ -73,7 +49,7 @@ comes from two different places: `zkvm-prover`, which compiles `rust-verifier`'s
 an SP1 guest, or a committee signing outside the chain. Only the two verifiers are deployed, each
 once, and neither of them holds state; every application brings its own `IAgentVerifier` on top.
 
-## V1 and attestation contracts
+## The contracts
 
 Both are stateless implementations of [ERC-8274]'s inner layer, `IProofVerifier`. Applications wrap
 one in their own stateful `IAgentVerifier` — which holds the task, the policy and the authority —
@@ -99,7 +75,7 @@ on a proof system. Its EIP-712 preimage and `bytes[]` signature bundle are docum
 
 Neither reverts on bad evidence: both return `false`.
 
-## Using V1 and attestation
+## Using it
 
 `metadata` is 32 bytes on both paths — the SP1 program vkey on the zk path, a configuration hash on
 the attestation path. `proof` is the public values plus the proof on the zk path, and the signature
@@ -141,7 +117,7 @@ The checked-in `config/vkey.json` identifies the historical GPU guest (`821a5322
 Do not use the checked-in vkey for the step9 proof; see the [CPU report](docs/end-to-end-cpu-groth16.md)
 for the exact vkey and temporary configuration.
 
-## V1 end-to-end verification
+## End-to-end verification
 
 | Prover | Proof | Proof generation | Proof size | On-chain bundle size | Verification gas |
 |---|---|---:|---:|---:|---:|
@@ -164,6 +140,24 @@ the small fixture, under its own guest vkey `0x007d9930…`; the on-chain cost i
 
 Verified through the [ERC-8274 verifier](contracts/src/zk/FlashProveZKVerifier.sol) on a local Anvil chain; gas is for the complete
 verification transaction. [Proof path and artifacts](docs/flashprove-to-onchain.md).
+
+## FlashProve 2 support (0.20.0)
+
+The workflow and measurements above use FlashProve 0.16.0 (V1). V2 targets
+[FlashProve 2 (0.20.0), pinned at `c0b90132`](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69)
+and is separate: V1 proofs, keys and commitments are not compatible with V2.
+
+| V2 path | Entry point |
+|---|---|
+| [`zkvm-prover-v2/fp2-core/`](zkvm-prover-v2/fp2-core/) | Pinned FlashProve 2 verifier core; the standalone reference is upstream [`fv verify`](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/proved/README.md). |
+| [`zkvm-prover-v2/host-v2/`](zkvm-prover-v2/host-v2/src/main.rs) | Local host for executing the guest against stored fixtures; does not generate proofs. |
+| [`zkvm-prover-v2/guest-v2/`](zkvm-prover-v2/guest-v2/src/main.rs) | SP1 guest that checks the native FlashProve 2 proof and emits the V2 public statement. |
+| [`contracts/src/zk/v2/`](contracts/src/zk/v2/FlashProve2ZKVerifier.sol#L57) | `FlashProve2ZKVerifier.verify(...)`, the ERC-8274 entry point for the outer SP1 proof. |
+
+The contract keeps the same `verify(...)` interface, but uses a V2-specific proof profile and
+requires the authenticated gap bound `G` to be below the deployment threshold. V2 has been
+checked with the official toy proof and mocked contract tests; full-size and on-chain
+end-to-end verification are not yet validated. See the [V2 report](docs/flashprove-2-compatibility.md).
 
 ## Contribution
 
