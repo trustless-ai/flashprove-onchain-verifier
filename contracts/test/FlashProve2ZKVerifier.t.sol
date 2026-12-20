@@ -5,6 +5,28 @@ import {TestBase} from "./utils/TestBase.sol";
 import {MockSP1Verifier} from "../src/mocks/MockSP1Verifier.sol";
 import {FlashProve2ZKVerifier} from "../src/zk/v2/FlashProve2ZKVerifier.sol";
 
+interface VmV2 {
+    function etch(address target, bytes calldata newRuntimeBytecode) external;
+}
+
+/// @dev Models ambiguous backend failures; these are not real proofs or attacks.
+contract FailingSP1Verifier {
+    error ProofInvalid();
+    error InvalidProof();
+    error BackendUnavailable();
+    uint256 public mode;
+
+    function setMode(uint256 m) external { mode = m; }
+    function verifyProof(bytes32, bytes calldata, bytes calldata) external view {
+        if (mode == 0) revert ProofInvalid();
+        if (mode == 1) revert InvalidProof();
+        if (mode == 2) revert BackendUnavailable();
+        if (mode == 3) assembly { revert(0, 0) }
+        // Simulate the callee exhausting its supplied budget.
+        assembly { invalid() }
+    }
+}
+
 /// @dev These are policy/encoding tests with a mock SP1 verifier, not real proof verification.
 contract FlashProve2ZKVerifierTest is TestBase {
     MockSP1Verifier private mock;
@@ -64,26 +86,79 @@ contract FlashProve2ZKVerifierTest is TestBase {
 
     function test_badProofAndMetadata() public {
         bytes memory values = abi.encode(statement(10));
-        assertFalse(
-            verifier.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(values, hex"00")), "bad proof"
-        );
+        vm.expectRevert();
+        verifier.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(values, hex"00"));
         assertFalse(
             verifier.verify(
                 INPUT, OUTPUT, abi.encode(bytes32(uint256(1))), abi.encode(values, hex"46502d50")
             ),
             "wrong vkey"
         );
-        assertFalse(
-            verifier.verify(INPUT, OUTPUT, hex"", abi.encode(values, hex"46502d50")),
-            "short metadata"
-        );
-        assertFalse(verifier.verify(INPUT, OUTPUT, abi.encode(VK), hex"01"), "bad bundle");
-        assertFalse(
-            verifier.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(hex"00", hex"46502d50")),
-            "bad values"
-        );
+        vm.expectRevert();
+        verifier.verify(INPUT, OUTPUT, hex"", abi.encode(values, hex"46502d50"));
+        vm.expectRevert();
+        verifier.verify(INPUT, OUTPUT, abi.encode(VK), hex"01");
+        vm.expectRevert();
+        verifier.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(hex"00", hex"46502d50"));
+
+        // A wrong vkey does not mask malformed proof data.
+        vm.expectRevert();
+        verifier.verify(INPUT, OUTPUT, abi.encode(bytes32(uint256(1))), hex"01");
+
+        // A 288-byte block can still contain an invalid ABI bool.
+        assembly { mstore(add(values, 0x120), 2) }
+        vm.expectRevert();
+        verifier.verify(INPUT, OUTPUT, abi.encode(VK), abi.encode(values, hex"46502d50"));
+
         mock.setAccept(false);
-        assertFalse(check(statement(10)), "rejected verifier");
+        FlashProve2ZKVerifier.Statement memory valid = statement(10);
+        vm.expectRevert();
+        check(valid);
+    }
+
+    function test_insufficientCallerGasReverts() public view {
+        bytes memory callData = abi.encodeCall(
+            verifier.verify,
+            (INPUT, OUTPUT, abi.encode(VK), abi.encode(abi.encode(statement(10)), hex"46502d50"))
+        );
+        (bool ok,) = address(verifier).staticcall{gas: 1000}(callData);
+        assertFalse(ok, "insufficient caller budget must revert");
+    }
+
+    function test_missingBackendCodeReverts() public {
+        FlashProve2ZKVerifier.Statement memory valid = statement(10);
+        VmV2(address(vm)).etch(address(mock), hex"");
+        vm.expectRevert();
+        check(valid);
+    }
+
+    function test_ambiguousBackendFailuresRevert() public {
+        FailingSP1Verifier failing = new FailingSP1Verifier();
+        FlashProve2ZKVerifier target =
+            new FlashProve2ZKVerifier(address(failing), VK, WEIGHTS, GUARD, 100);
+        bytes memory callData = abi.encodeCall(
+            target.verify,
+            (INPUT, OUTPUT, abi.encode(VK), abi.encode(abi.encode(statement(10)), hex"46502d50"))
+        );
+        bytes4[3] memory selectors = [
+            FailingSP1Verifier.ProofInvalid.selector,
+            FailingSP1Verifier.InvalidProof.selector,
+            FailingSP1Verifier.BackendUnavailable.selector
+        ];
+        for (uint256 i; i < 3; ++i) {
+            failing.setMode(i);
+            (bool success, bytes memory errorData) = address(target).staticcall(callData);
+            assertFalse(success, "backend error must revert");
+            assertEq(errorData, abi.encodeWithSelector(selectors[i]), "must propagate error");
+        }
+        failing.setMode(3);
+        (bool ok, bytes memory reason) = address(target).staticcall(callData);
+        assertFalse(ok, "empty revert must not become false");
+        assertEq(reason.length, 0, "empty revert must stay empty");
+
+        failing.setMode(4);
+        (ok,) = address(target).staticcall{gas: 200000}(callData);
+        assertFalse(ok, "backend gas exhaustion must revert");
     }
 
     function test_badConfiguration() public {

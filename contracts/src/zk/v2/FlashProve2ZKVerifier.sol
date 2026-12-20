@@ -60,27 +60,24 @@ contract FlashProve2ZKVerifier is IProofVerifier, IERC165 {
         bytes calldata metadata,
         bytes calldata proof
     ) external view returns (bool) {
-        if (
-            metadata.length != 32 || abi.decode(metadata, (bytes32)) != programVKey
-                || sp1Verifier.code.length == 0
-        ) return false;
-        try this.split(proof) returns (bytes memory values, bytes memory proofBytes) {
-            if (values.length != 288) return false;
-            try ISP1Verifier(sp1Verifier).verifyProof(programVKey, values, proofBytes) {}
-            catch {
-                return false;
-            }
-            try this.decode(values) returns (Statement memory s) {
-                return s.domain == STATEMENT_DOMAIN && s.verified && s.ending <= 1
-                    && s.inputDigest == inputHash && s.outputDigest == outputHash
-                    && s.weightsCommitment == weightsCommitment
-                    && s.safeguardCommitment == safeguardCommitment && s.gapBound < gapThreshold;
-            } catch {
-                return false;
-            }
-        } catch {
-            return false;
-        }
+        // Incomplete checks must revert; an undecodable input is not an invalidity verdict.
+        require(sp1Verifier.code.length != 0, "FP2: verifier has no code");
+        require(metadata.length == 32, "FP2: metadata length");
+        bytes32 suppliedVKey = abi.decode(metadata, (bytes32));
+        (bytes memory values, bytes memory proofBytes) = abi.decode(proof, (bytes, bytes));
+        require(values.length == 288, "FP2: values length");
+        Statement memory s = abi.decode(values, (Statement));
+        if (suppliedVKey != programVKey) return false;
+
+        // The configured interface may be a gateway or any SP1-compatible backend, and no
+        // fixed gas budget/backend identity is configured. Even an invalid-proof selector can
+        // be ambiguous. Propagate every backend failure, including empty reverts and OOG.
+        ISP1Verifier(sp1Verifier).verifyProof(programVKey, values, proofBytes);
+
+        return s.domain == STATEMENT_DOMAIN && s.verified && s.ending <= 1
+            && s.inputDigest == inputHash && s.outputDigest == outputHash
+            && s.weightsCommitment == weightsCommitment
+            && s.safeguardCommitment == safeguardCommitment && s.gapBound < gapThreshold;
     }
 
     function split(bytes calldata bundle) external pure returns (bytes memory, bytes memory) {
