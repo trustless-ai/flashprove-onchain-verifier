@@ -21,3 +21,15 @@ The checked-in 0.16.0 real example was accepted by `fp-host`, exit 0, `YES`, wit
 Foundry contract suite: 81 tests passed, including five V2 adapter tests and existing V1 tests. The V2 tests use synthetic public values and a mock SP1 verifier to check threshold boundaries, bindings, malformed input, invalid configuration and failure propagation. They do not establish that a real proof authenticates G. The existing contract tests also use mock verifiers; they are not a new on-chain replay of a real outer proof.
 
 The 0.20.0 repository includes a stored toy proof for a synthetic model with weak parameters, not a full-size proof or key. A toy acceptance demonstrates only execution of that example. No matching V2 outer proof has been verified, and no outer proof was generated.
+
+### Upstream 0.20.0 native toy, independently numbered client request
+
+The upstream `proved` plain native verifier was built with pinned `nightly-2026-02-27` (rustc `6a979b3e32522049d0acb4a47f7ae44b7c8abfd5`); executable SHA-256 `60b32442989b8b9292e367db7b550dfc107bbc3fe55f39aa18335abe3c86cfa6` matches upstream `SUMS`. Stored batch proof SHA-256 was `5e3127ebb1ed43c083d8dc2d1ea1aa983202f71ae17d98b386f76426f6820e36`. The plan digest, checked against `proved/programs.sums`, was `61598a72a6b229eff0b5fc5332385fcee0fac8e9a4962eebda24eeb8cdd0501a`; commitment IDs were the two values in `examples/stored/ids`. These test trust inputs came from the same upstream toy distribution, not an independent production trust source.
+
+The direct `fv verify` call used upstream `proved/stored/a768f90d7e54447d76ca2cb218faa63f6e8ec1365c93c9f208c85f4b754ff096`, `plan=<digest>`, `toy=yes`, `gid=<safeguard ID>`, `id=<weights ID>`, the stored weights and safeguard proofs and names, `receipts=examples/stored/given/receipts`, `batch=examples/stored/given/proof`, and `requests` made from the independent `examples/stored/requests` by adding `"number": 0` for its sole receipt. The unchanged request file produced exit 3, `NO VERDICT: request 1 can't be read`: `fv` requires the number supplied by its higher-level caller. Adding the number was the only request change; no proof was regenerated.
+
+The original proof returned exit **5** and printed `slot 0: YES, m 4, G 0, K 0, E 0, NOT PASSED, bits 7`, followed by:
+
+> YES: 1 clients, of which 0 passed, and 0 slots without texts, on a toy, which proves nothing. Bits of judges and their flag aren't checked here
+
+The verifier accepted the toy proofs and returned their sample score, but this direct call did **not** yield a passing client-policy verdict. Groups, judges and their flag were not checked. A copy of the stored batch proof with byte 1,000,000 XOR 1 returned exit **1**, `NO: a path does not lead to its root (src/tree_paths.rs:80:9)`, using the same request and inputs. This is a native toy check, not an SP1 or on-chain result, and says nothing about production soundness.
