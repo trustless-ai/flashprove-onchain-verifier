@@ -1,0 +1,10 @@
+[package]
+name = "fp2-toy-outer-run"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+[dependencies]
+sp1-sdk = { version = "=6.10.0", features = ["blocking"] }
+serde_json = "=1.0.149"
+sha2 = "=0.10.9"

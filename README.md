@@ -141,6 +141,27 @@ the small fixture, under its own guest vkey `0x007d9930…`; the on-chain cost i
 Verified through the [ERC-8274 verifier](contracts/src/zk/FlashProveZKVerifier.sol) on a local Anvil chain; gas is for the complete
 verification transaction. [Proof path and artifacts](docs/flashprove-to-onchain.md).
 
+## FlashProve 2 support (0.20.0)
+
+The workflow and measurements above use FlashProve 0.16.0 (V1). V2 targets
+[FlashProve 2 (0.20.0), pinned at `c0b90132`](https://github.com/anthropics/FlashProve/tree/c0b901329435f3060a9b98720529ef1d5575ae69)
+and is separate: V1 proofs, keys and commitments are not compatible with V2.
+
+| V2 path | Entry point |
+|---|---|
+| [`zkvm-prover-v2/fp2-core/`](zkvm-prover-v2/fp2-core/) | Pinned FlashProve 2 verifier core; the standalone reference is upstream [`fv verify`](https://github.com/anthropics/FlashProve/blob/c0b901329435f3060a9b98720529ef1d5575ae69/proved/README.md). |
+| [`zkvm-prover-v2/host-v2/`](zkvm-prover-v2/host-v2/src/main.rs) | Local host for executing the guest against stored fixtures; does not generate proofs. |
+| [`zkvm-prover-v2/guest-v2/`](zkvm-prover-v2/guest-v2/src/main.rs) | SP1 guest that checks the native FlashProve 2 proof and emits the V2 public statement. |
+| [`contracts/src/zk/v2/`](contracts/src/zk/v2/FlashProve2ZKVerifier.sol#L57) | `FlashProve2ZKVerifier.verify(...)`, the ERC-8274 entry point for the outer SP1 proof. |
+
+The contract keeps the same `verify(...)` interface, but uses a V2-specific proof profile and
+requires the authenticated gap bound `G` to be below the deployment threshold. V2 has been
+checked with the official toy proof and mocked contract tests. A real CPU SP1 Groth16
+outer proof is accepted by the SP1 verifier, while the V2 adapter returns false for the
+toy statement. See the [replay instructions and evidence](docs/runs/2026-12-20-cpu-toy-groth16/)
+and [V2 report](docs/flashprove-2-compatibility.md); production and public-chain
+end-to-end verification remain unvalidated.
+
 ## Contribution
 
 This repository is one project under [trustless-ai](https://github.com/trustless-ai) — an open home
