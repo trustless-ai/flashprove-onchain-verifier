@@ -9,6 +9,9 @@ sp1-zkvm = "=6.10.0"
 fp2-core = { path = "../fp2-core" }
 fp-pv = { path = "../../zkvm-prover/fp-pv" }
 
+[build-dependencies]
+fp2-core = { path = "../fp2-core" }
+
 [[bin]]
 name = "guest-v2"
 path = "src/main.rs"
